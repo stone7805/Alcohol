@@ -1,0 +1,2873 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>醇类四关通关游戏 V2.0</title>
+  <style>
+    :root {
+      --ink: #173941;
+      --muted: #587178;
+      --teal: #087d75;
+      --teal-dark: #075e59;
+      --mint: #e5f4ed;
+      --mint-2: #d4eee3;
+      --gold: #e9ac4b;
+      --gold-pale: #fff1d5;
+      --red: #a8423d;
+      --red-pale: #fff0ed;
+      --blue: #426fa3;
+      --blue-pale: #edf5ff;
+      --paper: #fffdf8;
+      --line: #cfe1da;
+      --shadow: 0 14px 38px rgba(21, 63, 60, .10);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 6% 0, rgba(189, 229, 207, .78), transparent 33%),
+        radial-gradient(circle at 94% 8%, rgba(255, 225, 163, .42), transparent 27%),
+        #f1f6f2;
+      font: 16px/1.62 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .shell { width: min(1240px, calc(100% - 28px)); margin: 0 auto; padding: 18px 0 26px; }
+    .panel {
+      background: rgba(255, 255, 255, .96);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 2.6vw, 28px);
+    }
+    .gate { max-width: 820px; margin: 6vh auto; padding: clamp(24px, 5vw, 44px); }
+    .eyebrow { color: var(--teal); font-size: .76rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    .gate h1 { margin: .28em 0 .2em; font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.08; }
+    .lead { color: var(--muted); max-width: 74ch; }
+    .identity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; font-weight: 780; min-width: 0; }
+    .field input, .field select, .text-input {
+      width: 100%; min-width: 0; border: 1px solid #a9c9c0; border-radius: 11px;
+      padding: 11px 12px; color: var(--ink); background: white;
+    }
+    .field small, .note, .muted { color: var(--muted); font-size: .84rem; font-weight: 450; }
+    .confirm { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0; }
+    .confirm input { margin-top: 6px; }
+    .preview-note { margin: 13px 0 0; background: #eef7f3; border-radius: 10px; padding: 10px 12px; color: var(--muted); font-size: .88rem; }
+    .primary, .secondary, .soft, .choice, .stage-button, .task-button, .test-card, .mini-button {
+      border-radius: 11px; border: 1px solid transparent; font-weight: 820; transition: transform .15s ease, filter .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .primary, .secondary, .soft { padding: 10px 17px; }
+    .primary { background: var(--teal); color: white; border-color: var(--teal); }
+    .secondary { background: white; color: var(--teal-dark); border-color: #8fbdb3; }
+    .soft { background: var(--mint); color: var(--ink); border-color: transparent; }
+    button:hover:not(:disabled) { filter: brightness(.96); transform: translateY(-1px); }
+    .warning { background: #fff0e3; color: #733b20; border-left: 4px solid #d88742; border-radius: 10px; padding: 12px 14px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+      color: white; background: linear-gradient(125deg, #153e46, #0c6863); border-radius: 22px; padding: 18px 22px;
+      box-shadow: 0 14px 34px rgba(12, 67, 64, .20);
+    }
+    .brand { font-size: 1.18rem; font-weight: 920; }
+    .brand small { display: block; color: #bce2da; font-size: .75rem; font-weight: 560; margin-top: 2px; }
+    .metrics { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .metric { min-width: 72px; text-align: center; padding: 3px 8px; border-left: 1px solid rgba(255,255,255,.16); }
+    .metric strong { display: block; font-size: 1.08rem; line-height: 1.2; }
+    .metric small { color: #bce2da; font-size: .67rem; }
+    .topbar .secondary { background: rgba(255,255,255,.10); color: white; border-color: rgba(255,255,255,.36); padding: 8px 11px; font-size: .8rem; }
+    .identity-strip {
+      display: flex; flex-wrap: wrap; gap: 7px 22px; margin: 12px 0 14px; padding: 10px 15px;
+      background: var(--mint); border-radius: 12px; font-size: .82rem; overflow-wrap: anywhere;
+    }
+    .identity-strip b { color: var(--teal-dark); }
+    .stage-map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 15px; }
+    .stage-button {
+      position: relative; text-align: left; min-height: 84px; padding: 12px 14px; color: var(--ink); background: rgba(255,255,255,.88);
+      border-color: var(--line); box-shadow: 0 5px 16px rgba(18, 68, 61, .06);
+    }
+    .stage-button span, .stage-button small { display: block; }
+    .stage-button span { font-weight: 900; }
+    .stage-button small { color: var(--muted); margin-top: 4px; }
+    .stage-button.current { border: 2px solid var(--teal); background: #f3fbf7; }
+    .stage-button.complete { background: linear-gradient(135deg, #e0f3e8, #fff7df); border-color: #9ac9b5; }
+    .stage-button.locked { background: #f0f1ee; color: #879494; box-shadow: none; }
+    .stage-button .stage-state { position: absolute; right: 10px; top: 9px; font-size: .73rem; color: var(--teal-dark); }
+    .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .side { position: sticky; top: 12px; padding: 18px; }
+    .side h2 { font-size: 1rem; margin-bottom: 8px; }
+    .task-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; }
+    .task-button {
+      width: 100%; text-align: left; padding: 9px 10px; background: #fbfdfb; border-color: var(--line); color: var(--ink); font-size: .82rem;
+    }
+    .task-button.current { border-color: var(--teal); background: var(--mint); }
+    .task-button.done::after { content: " ✓"; color: var(--teal); }
+    .task-button.wrong { border-left: 4px solid var(--gold); }
+    .practice-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+    .wrong-pill { border-radius: 999px; background: var(--gold-pale); color: #764e18; padding: 4px 9px; font-size: .75rem; font-weight: 850; }
+    .pet-panel { position: relative; overflow: hidden; border: 1px solid #bbd8cf; border-radius: 18px; padding: 13px; background: linear-gradient(155deg, #ecf8f2, #fff8e8); }
+    .pet-panel h2 { margin: 0; }
+    .pet-rank { color: var(--teal-dark); font-size: .76rem; font-weight: 850; }
+    .pet-svg { width: 100%; max-height: 150px; display: block; transform-origin: 50% 90%; }
+    .pet-shadow { fill: rgba(21, 66, 60, .14); }
+    .pet-body { fill: #81cdb5; stroke: #176e66; stroke-width: 4; transition: fill .3s ease; }
+    .pet-ear { fill: #a8ddc9; stroke: #176e66; stroke-width: 4; }
+    .pet-eye { fill: #123f43; }
+    .pet-blush { fill: #f19a91; opacity: .72; }
+    .pet-mouth { fill: none; stroke: #123f43; stroke-width: 3; stroke-linecap: round; }
+    .pet-star, .pet-cape, .pet-crown { opacity: 0; transition: opacity .25s ease; }
+    .pet-panel[data-level="1"] .pet-star, .pet-panel[data-level="2"] .pet-star, .pet-panel[data-level="3"] .pet-star, .pet-panel[data-level="4"] .pet-star { opacity: 1; }
+    .pet-panel[data-level="2"] .pet-cape, .pet-panel[data-level="3"] .pet-cape, .pet-panel[data-level="4"] .pet-cape { opacity: 1; }
+    .pet-panel[data-level="3"] .pet-crown, .pet-panel[data-level="4"] .pet-crown { opacity: 1; }
+    .pet-panel[data-level="4"] .pet-body { fill: #f0c36d; }
+    .pet-speech { position: relative; min-height: 66px; margin: 4px 0 10px; padding: 10px 11px; background: white; border-radius: 12px; font-size: .83rem; box-shadow: 0 4px 14px rgba(20, 72, 64, .08); }
+    .pet-progress { width: 100%; accent-color: var(--teal); }
+    .pet-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; }
+    .mini-button { padding: 6px 9px; border-color: #a7cfc4; color: var(--teal-dark); background: white; font-size: .75rem; }
+    .pet-panel.jump .pet-svg { animation: petJump .85s cubic-bezier(.25,.82,.25,1); }
+    .pet-panel.jump .pet-shadow { animation: shadowPulse .85s ease; }
+    @keyframes petJump { 0%,100% { transform: translateY(0) scale(1); } 38% { transform: translateY(-27px) scale(1.04,.96); } 66% { transform: translateY(1px) scale(.98,1.03); } }
+    @keyframes shadowPulse { 0%,100% { transform: scaleX(1); opacity: 1; } 40% { transform: scaleX(.58); opacity: .45; } }
+    .main { min-width: 0; }
+    .task-panel { min-height: 600px; }
+    .task-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .task-head h1 { margin: .18em 0 .22em; font-size: clamp(1.55rem, 3.5vw, 2.35rem); line-height: 1.15; }
+    .points { flex: 0 0 auto; border-radius: 999px; background: var(--gold-pale); color: #744b14; padding: 6px 12px; font-size: .78rem; font-weight: 900; }
+    .brief { background: #f3f8f5; border-left: 4px solid var(--teal); border-radius: 8px; padding: 13px 14px; margin: 16px 0; color: #31565c; }
+    .workspace { margin-top: 16px; }
+    .chem-card { border: 1px solid var(--line); background: #fcfdfb; border-radius: 15px; padding: 12px; margin-bottom: 16px; text-align: center; overflow: hidden; }
+    .chem-card svg { width: min(100%, 650px); height: 180px; }
+    .formula { font-family: ui-monospace, "SFMono-Regular", Consolas, "Microsoft YaHei", monospace; font-weight: 820; letter-spacing: .02em; }
+    .formula-large { font-size: clamp(1.1rem, 3vw, 1.55rem); color: #214951; }
+    .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .question-block { border: 1px solid var(--line); border-radius: 13px; padding: 12px; background: #fbfdfb; }
+    .question-block legend, .question-title { font-weight: 880; padding: 0 5px; }
+    .choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
+    .choice { padding: 9px 10px; text-align: left; color: var(--ink); background: white; border-color: #b8d2ca; font-size: .87rem; }
+    .choice.selected { background: var(--mint-2); border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+    .choice.correct-mark { background: #e0f3e8; border-color: #65a984; }
+    .input-block { margin-top: 13px; }
+    .input-block label { display: block; font-weight: 850; margin-bottom: 6px; }
+    .factory-board, .builder, .lab-bench { border: 1px dashed #9dbfb5; border-radius: 16px; padding: 15px; background: #f8fbf8; }
+    .step-title { display: flex; align-items: center; gap: 9px; margin: 14px 0 8px; font-weight: 900; }
+    .step-title span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--teal); color: white; font-size: .78rem; }
+    .atom-board { display: flex; align-items: center; justify-content: center; gap: 3px; overflow-x: auto; padding: 15px 4px; min-height: 145px; }
+    .atom-unit { position: relative; flex: 0 0 108px; min-height: 116px; border: 1px solid #c3d9d2; border-radius: 13px; background: white; padding: 28px 8px 8px; text-align: center; }
+    .atom-unit.ok { border-color: #6bb18b; background: #edf8f0; }
+    .atom-unit.bad { border-color: #d78a83; background: #fff3f1; }
+    .atom-symbol { width: 45px; height: 45px; margin: auto; display: grid; place-items: center; border-radius: 50%; color: white; background: #225965; font-weight: 900; font-size: 1.3rem; }
+    .atom-symbol small { font-size: .58rem; margin-left: 1px; }
+    .atom-branch { position: absolute; top: 5px; left: 5px; right: 5px; color: var(--muted); font-size: .69rem; }
+    .atom-h { font-size: .76rem; margin-top: 7px; }
+    .atom-oh { color: var(--teal-dark); font-weight: 900; min-height: 24px; }
+    .bond { flex: 0 0 28px; height: 3px; background: #315a62; }
+    .edit-row { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 8px; align-items: start; padding: 9px 0; border-bottom: 1px solid #e5eeea; }
+    .edit-row:last-child { border-bottom: 0; }
+    .row-label { font-weight: 850; padding-top: 8px; }
+    .compact-choices { display: flex; flex-wrap: wrap; gap: 7px; }
+    .compact-choices .choice { padding: 7px 10px; text-align: center; }
+    .status-line { padding: 9px 11px; border-radius: 9px; background: #e9f4ef; color: #31565c; margin: 7px 0; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .card { border: 1px solid var(--line); border-radius: 13px; background: white; padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+    .card b { display: block; }
+    .card .field { margin-top: 8px; font-size: .84rem; }
+    .builder-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .molecule-preview { background: #e7f3ed; border-radius: 12px; padding: 13px; margin: 12px 0; min-height: 76px; }
+    .molecule-preview strong { display: block; font-size: 1.18rem; }
+    .rack { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 12px; }
+    .rack .card { background: #fffdf8; }
+    .rack .mini-button { margin-top: 7px; }
+    .test-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; }
+    .test-card { min-height: 88px; padding: 11px; text-align: left; color: var(--ink); background: white; border-color: var(--line); }
+    .test-card.selected { border-color: var(--teal); background: var(--mint); box-shadow: inset 0 0 0 1px var(--teal); }
+    .test-card small { display: block; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .observations { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 12px; }
+    .observation { border: 1px solid var(--line); border-radius: 12px; background: white; padding: 11px; }
+    .observation h4 { margin: 0 0 6px; }
+    .observation p { margin: 3px 0; font-size: .87rem; }
+    .conclusion-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+    .feedback { min-height: 67px; margin-top: 17px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: #f4f8f5; }
+    .feedback strong { display: block; margin-bottom: 2px; }
+    .feedback ul { margin: 7px 0 0 18px; padding: 0; }
+    .feedback.success { background: #e4f4e9; border-color: #92c5a5; }
+    .feedback.error { background: var(--red-pale); border-color: #e2b6b1; }
+    .feedback.hint { background: var(--blue-pale); border-color: #b8cee8; }
+    .issue-field { border: 2px solid var(--red) !important; background: var(--red-pale) !important; }
+    .issue-field::after { content: "请核对这项证据"; display: block; color: var(--red); font-size: .78rem; font-weight: 800; }
+    .controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 16px; }
+    .summary-hero { background: linear-gradient(130deg, #dcf2e7, #fff1d5); border-radius: 18px; padding: clamp(20px, 4vw, 34px); }
+    .summary-hero h1 { margin: .2em 0; font-size: clamp(1.8rem, 4vw, 3rem); }
+    .summary-score { font-size: clamp(2.4rem, 7vw, 4.8rem); line-height: 1; color: var(--teal-dark); font-weight: 950; }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; margin: 18px 0; }
+    .summary-stat { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.75); }
+    .summary-stat span, .summary-stat strong { display: block; }
+    .summary-stat span { color: var(--muted); font-size: .75rem; }
+    .summary-stat strong { font-size: 1.1rem; }
+    .badge-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+    .badge-card { padding: 14px; text-align: center; border: 1px solid #dfc17f; border-radius: 14px; background: #fff9e9; }
+    .badge-icon { font-size: 2rem; }
+    .report { max-width: 1080px; margin: auto; }
+    .report h1 { margin-bottom: 7px; }
+    .report-meta { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin: 16px 0; }
+    .report-meta div { padding: 9px; border-radius: 9px; background: #f0f7f3; overflow-wrap: anywhere; }
+    .report-meta span, .report-meta b { display: block; }
+    .report-meta span { color: var(--muted); font-size: .72rem; }
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .79rem; }
+    th, td { border: 1px solid #c8dbd4; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #e8f4ef; }
+    .boundary { border-left: 4px solid var(--gold); background: #fff8e9; border-radius: 8px; padding: 11px 13px; font-size: .82rem; }
+    .footer { margin-top: 18px; color: var(--muted); font-size: .75rem; text-align: center; }
+    .toast { position: fixed; z-index: 80; right: 20px; bottom: 20px; max-width: 360px; background: #143e43; color: white; border-radius: 12px; padding: 11px 15px; box-shadow: 0 10px 30px rgba(12,50,50,.28); }
+    .conflict-banner { position: fixed; z-index: 100; inset: auto 12px 12px; max-width: 520px; margin: auto; padding: 18px; background: #fff8e9; border: 2px solid #9b542b; border-radius: 14px; box-shadow: var(--shadow); }
+    .score-celebration { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none; background: rgba(8, 39, 42, .28); backdrop-filter: blur(2px); }
+    .score-orb {
+      --fly-x: 0px; --fly-y: 0px;
+      min-width: 260px; padding: 28px 34px; text-align: center; color: #173d43;
+      background: radial-gradient(circle at 35% 20%, #fff, #fff0bf 67%, #edb951); border: 4px solid white; border-radius: 28px;
+      box-shadow: 0 24px 70px rgba(17,57,58,.35); transform-origin: center;
+      animation: scorePop .72s cubic-bezier(.2,.9,.22,1.2);
+    }
+    .score-orb span, .score-orb strong { display: block; }
+    .score-orb span { font-weight: 900; letter-spacing: .1em; }
+    .score-orb strong { font-size: clamp(3.5rem, 11vw, 7rem); line-height: 1.05; }
+    .score-orb.fly { transform: translate(var(--fly-x), var(--fly-y)) scale(.18); opacity: .1; transition: transform .9s cubic-bezier(.4,0,.2,1), opacity .8s ease; }
+    @keyframes scorePop { from { opacity: 0; transform: scale(.3) rotate(-5deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 980px) {
+      .stage-map { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+      .main { order: -1; }
+      .side-top { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .pet-panel { max-width: 360px; }
+      .report-meta { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 16px, 1240px); padding-top: 8px; }
+      .identity-grid, .evidence-grid, .builder-grid, .conclusion-grid { grid-template-columns: 1fr; }
+      .stage-map { gap: 7px; }
+      .stage-button { min-height: 74px; padding: 10px; }
+      .metrics { width: 100%; }
+      .metric { flex: 1 1 62px; }
+      .topbar .secondary { width: 100%; }
+      .side-top { grid-template-columns: 1fr; }
+      .card-grid, .test-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .observations, .rack { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .summary-grid, .badge-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .task-head { display: block; }
+      .points { display: inline-block; margin-bottom: 5px; }
+    }
+    @media (max-width: 420px) {
+      .card-grid, .test-grid, .summary-grid, .badge-row, .report-meta { grid-template-columns: 1fr; }
+      .stage-button { min-height: 96px; padding: 8px; font-size: .82rem; }
+      .stage-button .stage-state { position: static; margin-top: 5px; }
+      .panel { padding: 16px; border-radius: 16px; }
+      .edit-row { grid-template-columns: 1fr; }
+      .row-label { padding-top: 0; }
+      .atom-unit { flex-basis: 96px; }
+      .controls > button { flex: 1 1 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+    @media print {
+      @page { size: A4; margin: 11mm; }
+      body { background: white; color: #111; font-size: 11px; }
+      .topbar, .identity-strip, .stage-map, .side, .task-panel, #stageSummary, #finalSummary, .footer, .toast, .score-celebration, .no-print, .screen-detail, #gate { display: none !important; }
+      .shell, .layout, .main, .report { width: auto; max-width: none; margin: 0; padding: 0; display: block; box-shadow: none; border: 0; }
+      .report:not([hidden]) { display: block !important; }
+      .report[hidden] { display: none !important; }
+      .report h1 { font-size: 18px; margin-bottom: 4px; }
+      .report h2 { font-size: 14px; margin: 7px 0 4px; }
+      .report .lead { font-size: 10px; margin: 0 0 5px; }
+      .report-meta { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px; margin: 7px 0; }
+      .report-meta div { padding: 4px; }
+      .report-meta span { font-size: 9px; }
+      .report-meta b { font-size: 10px; }
+      .table-wrap { overflow: visible; margin: 5px 0; }
+      table { min-width: 0; font-size: 9px; }
+      th, td { padding: 5px; }
+      tr { break-inside: avoid; }
+      .boundary { font-size: 9px; padding: 7px; margin-top: 8px; }
+      .print-page::after { content: "第 " counter(page) " 页"; display: block; text-align: right; margin-top: 6px; font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section id="gate" class="panel gate">
+      <div class="eyebrow">ALCOHOL · FOUR-STAGE QUEST · V2.0</div>
+      <h1>醇类结构侦探局</h1>
+      <p class="lead">从看懂—OH的位置开始，依次完成命名、结构简式、同分异构体和证据鉴别四关。共20份短工单，每关25分、总分100分。正式答错不扣分，但每关的错题必须独立重练，才能解锁下一关与最终报告。</p>
+      <form id="identityForm">
+        <div class="identity-grid">
+          <label class="field">班级
+            <input id="classInput" type="text" maxlength="30" autocomplete="organization" required>
+          </label>
+          <label class="field">姓名
+            <input id="nameInput" type="text" maxlength="20" autocomplete="name" required>
+          </label>
+          <label class="field">10位学号（仅阿拉伯数字0—9）
+            <input id="studentIdInput" type="text" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" autocomplete="off" required>
+          </label>
+        </div>
+        <p id="idPreview" class="preview-note">请把 10 位学号写完整；锁定身份时生成训练编号。</p>
+        <label class="confirm"><input id="confirmIdentity" type="checkbox"><span>我已核对班级、姓名和学号；开始后本轮身份不可更改。</span></label>
+        <p id="gateError" class="warning" role="alert" hidden></p>
+        <button class="primary" type="submit">锁定身份 · 开始四关挑战</button>
+      </form>
+      <p class="note" style="margin-top:18px">身份、进度和成绩保存在当前浏览器，属于非服务器签名的客户端课堂训练留痕，不是防篡改考试凭证。共享设备请为每名学生使用独立浏览器会话；学生页面不提供清除成绩入口。</p>
+    </section>
+
+    <div id="game" hidden>
+      <header class="topbar">
+        <div class="brand">OH · 醇类结构侦探局<small>第一至第四关整合版 · 四关总分100分 · V2.0</small></div>
+        <div class="metrics">
+          <span class="metric"><strong id="scoreTop">0 / 100</strong><small>四关总分</small></span>
+          <span class="metric"><strong id="xpTop">0</strong><small>XP</small></span>
+          <span class="metric"><strong id="streakTop">0</strong><small>当前连胜</small></span>
+          <span class="metric"><strong id="badgeTop">0 / 4</strong><small>能力徽章</small></span>
+          <span class="metric"><strong id="timeTop">00:00</strong><small>活动用时</small></span>
+          <button id="soundButton" class="secondary" type="button" aria-pressed="true">语音与音效：开</button>
+        </div>
+      </header>
+
+      <div class="identity-strip">
+        <span><b>班级</b> <span id="lockedClass"></span></span>
+        <span><b>姓名</b> <span id="lockedName"></span></span>
+        <span><b>学号</b> <span id="lockedStudentId"></span></span>
+        <span><b>训练编号</b> <span id="lockedSessionId"></span></span>
+      </div>
+      <p id="integrityWarning" class="warning" hidden></p>
+      <nav id="stageMap" class="stage-map" aria-label="四关通关路线"></nav>
+
+      <div class="layout">
+        <aside class="panel side">
+          <div class="side-top">
+            <section>
+              <h2 id="sideStageTitle">本关工单</h2>
+              <ol id="taskList" class="task-list"></ol>
+              <div class="practice-row">
+                <button id="practiceButton" class="soft" type="button">本关错题再练</button>
+                <span id="wrongPill" class="wrong-pill">待练 0</span>
+              </div>
+              <p class="note">完整作答后点击“正式提交”才计尝试。答错不扣分，但须在错题再练中重建证据链。</p>
+            </section>
+            <section id="petPanel" class="pet-panel" data-level="0" data-mood="curious" aria-label="学习伙伴小羟">
+              <h2>学习伙伴 · 小羟</h2>
+              <div id="petRank" class="pet-rank">羟基侦察芽</div>
+              <svg class="pet-svg" viewBox="0 0 200 158" aria-hidden="true">
+                <ellipse class="pet-shadow" cx="100" cy="142" rx="61" ry="9"/>
+                <path class="pet-cape" d="M48 82 Q26 112 40 137 Q67 125 83 107 Z" fill="#d85d59" opacity=".92"/>
+                <path class="pet-cape" d="M152 82 Q174 112 160 137 Q133 125 117 107 Z" fill="#d85d59" opacity=".92"/>
+                <path class="pet-ear" d="M59 58 Q33 31 47 18 Q67 24 75 49 Z"/>
+                <path class="pet-ear" d="M141 58 Q167 31 153 18 Q133 24 125 49 Z"/>
+                <ellipse class="pet-body" cx="100" cy="95" rx="60" ry="49"/>
+                <circle class="pet-eye" cx="77" cy="90" r="5"/>
+                <circle class="pet-eye" cx="123" cy="90" r="5"/>
+                <circle class="pet-blush" cx="63" cy="105" r="7"/>
+                <circle class="pet-blush" cx="137" cy="105" r="7"/>
+                <path class="pet-mouth" d="M86 106 Q100 119 114 106"/>
+                <text x="100" y="134" text-anchor="middle" fill="#174e49" font-size="14" font-weight="900">OH</text>
+                <path class="pet-star" d="M168 47 L173 58 L185 60 L175 68 L178 80 L168 74 L158 80 L161 68 L151 60 L164 58 Z" fill="#efb94d"/>
+                <path class="pet-crown" d="M78 47 L84 27 L100 42 L116 27 L122 47 Z" fill="#f1bd52" stroke="#9b6b20" stroke-width="2"/>
+              </svg>
+              <p id="petSpeech" class="pet-speech" aria-live="polite">准备好了吗？我们从“羟基优先、位次最小”开始。</p>
+              <label class="sr-only" for="petProgress">总工单进度</label>
+              <progress id="petProgress" class="pet-progress" max="20" value="0"></progress>
+              <div class="pet-actions"><span id="petProgressText" class="note">0 / 20 份工单</span><button id="petPat" class="mini-button" type="button">摸摸小羟</button></div>
+            </section>
+          </div>
+        </aside>
+
+        <main class="main">
+          <section id="taskPanel" class="panel task-panel">
+            <div class="task-head">
+              <div><span id="taskKicker" class="eyebrow"></span><h1 id="taskTitle"></h1></div>
+              <span class="points">本工单 5分</span>
+            </div>
+            <p id="taskLead" class="lead"></p>
+            <div id="workspace" class="workspace"></div>
+            <div id="feedback" class="feedback" role="status" aria-live="polite"><strong>等待证据</strong><span>完成本工单后再正式提交。</span></div>
+            <div class="controls">
+              <button id="hintButton" class="soft" type="button">查看线索</button>
+              <button id="submitButton" class="primary" type="button">正式提交</button>
+              <button id="practiceQuickButton" class="secondary" type="button" hidden>开始本关错题再练</button>
+              <button id="nextButton" class="secondary" type="button" hidden>下一份工单</button>
+              <button id="backSummaryButton" class="secondary" type="button" hidden>返回本关通关页</button>
+            </div>
+          </section>
+
+          <section id="stageSummary" class="panel" hidden>
+            <div class="summary-hero">
+              <span id="stageSummaryKicker" class="eyebrow"></span>
+              <h1 id="stageSummaryTitle"></h1>
+              <div id="stageSummaryScore" class="summary-score">25 / 25</div>
+              <p id="stageSummaryText"></p>
+              <div class="summary-grid">
+                <div class="summary-stat"><span>正式提交</span><strong id="stageAttempts">0</strong></div>
+                <div class="summary-stat"><span>本关XP</span><strong id="stageXp">0</strong></div>
+                <div class="summary-stat"><span>错题巩固</span><strong id="stagePractice">已完成</strong></div>
+                <div class="summary-stat"><span>完成时间</span><strong id="stageCompleted">--</strong></div>
+              </div>
+            </div>
+            <div class="controls">
+              <button id="reviewStageButton" class="secondary" type="button">只读复盘本关</button>
+              <button id="continueStageButton" class="primary" type="button">进入下一关</button>
+            </div>
+          </section>
+
+          <section id="finalSummary" class="panel" hidden>
+            <div class="summary-hero">
+              <span class="eyebrow">FOUR-STAGE QUEST COMPLETE</span>
+              <h1>四关通关 · 醇类结构侦探</h1>
+              <div class="summary-score">100 / 100</div>
+              <p>你已完成命名、结构简式、同分异构体和化学鉴别四条证据链，并把所有错题重新练对。</p>
+              <div class="badge-row" id="finalBadges"></div>
+              <div class="summary-grid">
+                <div class="summary-stat"><span>正式提交</span><strong id="finalAttempts">0</strong></div>
+                <div class="summary-stat"><span>总XP</span><strong id="finalXp">0</strong></div>
+                <div class="summary-stat"><span>最佳连胜</span><strong id="finalStreak">0</strong></div>
+                <div class="summary-stat"><span>活动总用时</span><strong id="finalTime">00:00</strong></div>
+              </div>
+            </div>
+            <div class="controls">
+              <button id="reviewAllButton" class="secondary" type="button">从第一关只读复盘</button>
+              <button id="openReportButton" class="primary" type="button">查看四关训练报告</button>
+            </div>
+          </section>
+
+          <section id="report" class="panel report print-page" hidden>
+            <span class="eyebrow">ALCOHOL FOUR-STAGE REPORT · V2.0</span>
+            <h1>醇类四关通关游戏 · 课堂训练报告</h1>
+            <p id="reportConclusion" class="lead"></p>
+            <div id="reportMeta" class="report-meta"></div>
+            <h2>分关汇总与即时奖励记录</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>关卡</th><th>得分</th><th>正式尝试</th><th>错题重练</th><th>完成时间</th><th>学习产出</th><th>即时奖励</th></tr></thead>
+              <tbody id="stageReportRows"></tbody>
+            </table></div>
+            <div class="screen-detail"><h2>20份工单明细</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>关卡 / 工单</th><th>正式尝试</th><th>得分</th><th>使用线索</th><th>通过时的学习产出</th><th>完成时间</th></tr></thead>
+              <tbody id="taskReportRows"></tbody>
+            </table></div></div>
+            <p class="boundary">记录边界：这是当前浏览器的课堂训练记录，本地数据可修改，不能作为正式考试认证。活动用时仅计页面可见且训练尚未完成的时段；异常终止最多可能少记最后15秒。实验现象为教学模拟，真实未知物须复核。</p>
+            <div class="controls no-print">
+              <button id="printButton" class="primary" type="button">打印 / 保存为PDF</button>
+              <button id="reportBackButton" class="secondary" type="button">返回通关页</button>
+            </div>
+          </section>
+        </main>
+      </div>
+      <footer class="footer">醇类四关通关游戏 · 第一至第四关 · 每关25分 / 总分100分 · V2.0 · 单文件离线与GitHub Pages版</footer>
+    </div>
+  </div>
+
+  <div id="scoreCelebration" class="score-celebration" role="status" aria-live="polite" hidden>
+    <div id="scoreOrb" class="score-orb"><span>四关通关总分</span><strong>100</strong><span>/ 100</span></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="conflictBanner" class="conflict-banner" role="alert" hidden>
+    <strong>另一标签页更新了本轮训练</strong>
+    <p>为避免两页互相覆盖，本页已暂停操作。请刷新以读取最新记录。</p>
+    <button id="reloadLatest" class="primary" type="button">刷新并读取最新记录</button>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    if (typeof Element !== "undefined" && !Element.prototype.replaceChildren) {
+      Element.prototype.replaceChildren = function () {
+        while (this.firstChild) this.removeChild(this.firstChild);
+        for (var i = 0; i < arguments.length; i += 1) {
+          var item = arguments[i];
+          this.appendChild(typeof item === "string" ? document.createTextNode(item) : item);
+        }
+      };
+    }
+
+    var VERSION = "V2.0";
+    var SCHEMA_VERSION = 2;
+    var STORAGE_KEY = "alcohol-four-stage-quest-v2_0-r2";
+    var CHECKPOINT_MS = 15000;
+    var TASK_POINTS = 5;
+    var STAGE_MAX = 25;
+    var GAME_MAX = 100;
+    var STUDENT_ID_DIGITS = 10;
+
+    var OPTION_BANK = {
+      chain: [
+        { id: "2", label: "2个碳（乙链）" },
+        { id: "3", label: "3个碳（丙链）" },
+        { id: "4", label: "4个碳（丁链）" },
+        { id: "5", label: "5个碳（戊链）" }
+      ],
+      numbering: [
+        { id: "oh-near", label: "羟基优先、位次最小；两端等价时任选一端" },
+        { id: "far-from-oh", label: "从远离羟基的一端编号" },
+        { id: "branch-near", label: "先从靠近支链的一端编号" }
+      ],
+      oh: [
+        { id: "implicit", label: "名称中可不写位次" },
+        { id: "1", label: "羟基在1号碳" },
+        { id: "2", label: "羟基在2号碳" },
+        { id: "3", label: "羟基在3号碳" }
+      ],
+      branch: [
+        { id: "none", label: "无烷基取代基" },
+        { id: "2-methyl", label: "2-甲基" },
+        { id: "2,2-dimethyl", label: "2,2-二甲基" },
+        { id: "1-methyl", label: "1-甲基" }
+      ]
+    };
+
+    var NAMING_SVG = {
+      ethanol: "<svg viewBox=\"0 0 420 150\" role=\"img\" aria-label=\"乙醇结构简式：CH3与CH2相连，CH2再与OH相连\"><g stroke=\"#16343b\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"125\" y1=\"75\" x2=\"180\" y2=\"75\"/><line x1=\"250\" y1=\"75\" x2=\"305\" y2=\"75\"/></g><g fill=\"#16343b\" font-family=\"Microsoft YaHei, sans-serif\" font-size=\"31\" font-weight=\"700\"><text x=\"40\" y=\"86\">CH₃</text><text x=\"183\" y=\"86\">CH₂</text><text x=\"310\" y=\"86\" fill=\"#237b73\">OH</text></g></svg>",
+      propan1ol: "<svg viewBox=\"0 0 520 160\" role=\"img\" aria-label=\"1-丙醇结构简式：OH连接末端CH2，再连接CH2和CH3\"><g stroke=\"#16343b\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"104\" y1=\"80\" x2=\"155\" y2=\"80\"/><line x1=\"226\" y1=\"80\" x2=\"276\" y2=\"80\"/><line x1=\"348\" y1=\"80\" x2=\"400\" y2=\"80\"/></g><g fill=\"#16343b\" font-family=\"Microsoft YaHei, sans-serif\" font-size=\"30\" font-weight=\"700\"><text x=\"33\" y=\"91\" fill=\"#237b73\">HO</text><text x=\"158\" y=\"91\">CH₂</text><text x=\"279\" y=\"91\">CH₂</text><text x=\"405\" y=\"91\">CH₃</text></g></svg>",
+      propan2ol: "<svg viewBox=\"0 0 520 185\" role=\"img\" aria-label=\"2-丙醇结构简式：三个碳连续相连，OH连接中间碳\"><g stroke=\"#16343b\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"134\" y1=\"112\" x2=\"203\" y2=\"112\"/><line x1=\"302\" y1=\"112\" x2=\"370\" y2=\"112\"/><line x1=\"252\" y1=\"91\" x2=\"252\" y2=\"53\"/></g><g fill=\"#16343b\" font-family=\"Microsoft YaHei, sans-serif\" font-size=\"30\" font-weight=\"700\"><text x=\"50\" y=\"123\">CH₃</text><text x=\"207\" y=\"123\">CH</text><text x=\"376\" y=\"123\">CH₃</text><text x=\"229\" y=\"42\" fill=\"#237b73\">OH</text></g></svg>",
+      methylpropan1ol: "<svg viewBox=\"0 0 560 230\" role=\"img\" aria-label=\"2-甲基-1-丙醇结构简式：HOCH2连接CH，CH另连两个CH3\"><g stroke=\"#16343b\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"101\" y1=\"135\" x2=\"151\" y2=\"135\"/><line x1=\"224\" y1=\"135\" x2=\"285\" y2=\"135\"/><line x1=\"336\" y1=\"135\" x2=\"400\" y2=\"135\"/><line x1=\"311\" y1=\"110\" x2=\"311\" y2=\"65\"/></g><g fill=\"#16343b\" font-family=\"Microsoft YaHei, sans-serif\" font-size=\"30\" font-weight=\"700\"><text x=\"30\" y=\"146\" fill=\"#237b73\">HO</text><text x=\"154\" y=\"146\">CH₂</text><text x=\"289\" y=\"146\">CH</text><text x=\"405\" y=\"146\">CH₃</text><text x=\"270\" y=\"52\">CH₃</text></g></svg>",
+      dimethylpropan1ol: "<svg viewBox=\"0 0 590 280\" role=\"img\" aria-label=\"2,2-二甲基-1-丙醇结构简式：HOCH2连接中心碳，中心碳还连接三个CH3\"><g stroke=\"#16343b\" stroke-width=\"3\" stroke-linecap=\"round\"><line x1=\"101\" y1=\"145\" x2=\"155\" y2=\"145\"/><line x1=\"228\" y1=\"145\" x2=\"302\" y2=\"145\"/><line x1=\"340\" y1=\"145\" x2=\"410\" y2=\"145\"/><line x1=\"321\" y1=\"122\" x2=\"321\" y2=\"74\"/><line x1=\"321\" y1=\"166\" x2=\"321\" y2=\"214\"/></g><g fill=\"#16343b\" font-family=\"Microsoft YaHei, sans-serif\" font-size=\"30\" font-weight=\"700\"><text x=\"30\" y=\"156\" fill=\"#237b73\">HO</text><text x=\"158\" y=\"156\">CH₂</text><text x=\"306\" y=\"156\">C</text><text x=\"415\" y=\"156\">CH₃</text><text x=\"280\" y=\"58\">CH₃</text><text x=\"280\" y=\"250\">CH₃</text></g></svg>"
+    };
+
+    var NAMING_TASKS = [
+      {
+        id: "ethanol", title: "两碳直链档案", level: "入门",
+        lead: "先判断是否存在需要特别标出的位次，再写出系统名称。",
+        formula: "CH₃—CH₂—OH", svg: NAMING_SVG.ethanol,
+        expected: { chain: "2", numbering: "oh-near", oh: "implicit", branch: "none" },
+        accepted: ["乙醇"], commonNames: ["酒精"], answer: "乙醇",
+        evidence: "主链含2个碳；仍按羟基优先、位次最小编号，但两碳醇只有一种羟基位置，名称中通常省略位次；无取代基。",
+        hints: ["先数包含羟基碳在内的连续碳链。", "两个碳的直链醇只有一种羟基连接位置。"],
+        feedback: {
+          chain: "主链必须包含连接—OH的碳；这条连续链只有两个碳。",
+          numbering: "基本规则仍是“羟基优先、位次最小”；只是本题的名称通常省略羟基位次。",
+          oh: "两碳直链中羟基位置唯一，按本教材口径名称中可不标“1”。",
+          branch: "两个碳已经全部进入主链，没有剩余烷基作为取代基。"
+        }
+      },
+      {
+        id: "propan1ol", title: "羟基在链端", level: "基础",
+        lead: "羟基位置开始产生差异，编号方向将直接决定名称。",
+        formula: "HO—CH₂—CH₂—CH₃", svg: NAMING_SVG.propan1ol,
+        expected: { chain: "3", numbering: "oh-near", oh: "1", branch: "none" },
+        accepted: ["1-丙醇", "丙-1-醇"], commonNames: ["正丙醇"], answer: "1-丙醇",
+        evidence: "含羟基碳的最长链有3个碳；按羟基优先、位次最小从羟基端编号，羟基位于1号碳；无取代基。",
+        hints: ["官能团羟基的位次优先于烷基取代基。", "从左端编号得到1，从右端编号得到3，应取更小的位次。"],
+        feedback: {
+          chain: "沿着与羟基相连的碳连续追踪，可以数到三个碳。",
+          numbering: "醇的编号要优先让羟基取得最小位次，不能从远离羟基的一端开始。",
+          oh: "从羟基端开始编号后，与—OH相连的碳是1号碳。",
+          branch: "三个碳构成完整连续主链，没有主链外的碳。"
+        }
+      },
+      {
+        id: "propan2ol", title: "羟基在链中", level: "进阶",
+        lead: "先执行“羟基优先、位次最小”，再观察从两端编号的结果。",
+        formula: "CH₃—CH(OH)—CH₃", svg: NAMING_SVG.propan2ol,
+        expected: { chain: "3", numbering: "oh-near", oh: "2", branch: "none" },
+        accepted: ["2-丙醇", "丙-2-醇"], commonNames: ["异丙醇"], answer: "2-丙醇",
+        evidence: "按羟基优先、位次最小编号；该结构两端等价，所以从任一端编号羟基都在2号碳。对称性只说明结果相同，不替代基本规则。",
+        hints: ["编号规则不变：优先让羟基取得最小位次。", "羟基连接三碳链的中间碳，因此从左、从右编号都得到2。"],
+        feedback: {
+          chain: "三个碳首尾连续相连，且中间碳带羟基，因此主链为三碳链。",
+          numbering: "先遵守“羟基优先、位次最小”。本题两端等价，羟基都在2号；任选一端编号即可。",
+          oh: "羟基连接三碳链的中间碳，其位次为2。",
+          branch: "左右两个CH₃都属于同一条三碳主链，不是甲基取代基。"
+        }
+      },
+      {
+        id: "methylpropan1ol", title: "第一次遇到支链", level: "挑战",
+        lead: "总碳数不等于主链碳数；请追踪包含羟基碳的最长连续路线。",
+        formula: "HO—CH₂—CH(CH₃)—CH₃", svg: NAMING_SVG.methylpropan1ol,
+        expected: { chain: "3", numbering: "oh-near", oh: "1", branch: "2-methyl" },
+        accepted: ["2-甲基-1-丙醇", "2-甲基丙-1-醇"], commonNames: ["异丁醇"], answer: "2-甲基-1-丙醇",
+        evidence: "分子共有4个碳，但含羟基碳的最长连续链为3个碳；羟基在1号碳，2号碳有一个甲基。",
+        hints: ["从羟基碳出发，寻找一条不重复经过任何碳的最长路线。", "进入主链的碳不能再次作为取代基计算。"],
+        feedback: {
+          chain: "虽然分子共有4个碳，但最长连续路线只能取3个碳；剩余一个碳成为甲基取代基。",
+          numbering: "羟基是主要官能团，应先保证它取得1号位，而不是先照顾甲基。",
+          oh: "从羟基端编号，连接—OH的CH₂是1号碳。",
+          branch: "主链选定后，2号碳外还连着一个CH₃，因此是2-甲基。"
+        }
+      },
+      {
+        id: "dimethylpropan1ol", title: "新戊醇结构终局", level: "样卷衔接",
+        lead: "这是样卷常见的支链醇结构。请完成完整的系统命名证据链。",
+        formula: "HO—CH₂—C(CH₃)₃", svg: NAMING_SVG.dimethylpropan1ol,
+        expected: { chain: "3", numbering: "oh-near", oh: "1", branch: "2,2-dimethyl" },
+        accepted: ["2,2-二甲基-1-丙醇", "2，2-二甲基-1-丙醇", "2,2-二甲基丙-1-醇", "2，2-二甲基丙-1-醇"],
+        commonNames: ["新戊醇", "新戊基醇"], answer: "2,2-二甲基-1-丙醇",
+        evidence: "分子共有5个碳，但包含羟基碳的最长连续链为3个碳；羟基在1号碳，2号碳有两个甲基。",
+        hints: ["中心碳连接四条碳路线，但一条连续主链不能同时走完所有分支。", "选定三碳主链后，数一数中心碳上还剩几个CH₃。"],
+        feedback: {
+          chain: "总碳数是5，但从羟基碳出发的一条最长连续路线只有3个碳，所以母体是丙醇。",
+          numbering: "从羟基端编号可使羟基为1号位；从另一端编号会使羟基位次增大。",
+          oh: "羟基连接末端CH₂，从该端编号后位次为1。",
+          branch: "三碳主链之外还有两个CH₃，并且都连接在2号碳上，所以是2,2-二甲基。"
+        }
+      }
+    ];
+
+    var STRUCTURE_TASKS = [
+      { id: "ethanol", title: "乙醇", lead: "两碳直链；羟基连接链端。", chain: 2, oh: 1, branches: [0,0], hint: ["乙字表示含羟基碳的主链有两个碳。", "每个碳都要用四价检验；—OH中的H不算碳上的H。"] },
+      { id: "propan2", title: "2-丙醇", lead: "注意羟基连接的是三碳链中间的碳。", chain: 3, oh: 2, branches: [0,0,0], hint: ["丙字说明含羟基碳的主链有三个碳。", "从任一端编号，中间碳都是C2；氧上的H不要算在C2上。"] },
+      { id: "methylpropan1", title: "2-甲基-1-丙醇", lead: "母体是三碳链，另有一个甲基支链。", chain: 3, oh: 1, branches: [0,1,0], hint: ["先选三碳主链，靠羟基端是C1。", "2-甲基表示C2额外接一条—CH₃。"] },
+      { id: "methylpropan2", title: "2-甲基-2-丙醇", lead: "与上一张名字相近，但羟基位置不同。", chain: 3, oh: 2, branches: [0,1,0], hint: ["主链三个碳；甲基与—OH都接在C2上。", "C2左右各连一条主链碳键，还连甲基与—OH，已经形成四个键。"] },
+      { id: "dimethylpropan1", title: "2,2-二甲基-1-丙醇", lead: "五个碳中，含羟基碳的最长主链只有三个碳。", chain: 3, oh: 1, branches: [0,2,0], hint: ["从羟基端编号，C1是连接—OH的端碳。", "2,2-二甲基表示C2之外另挂两个—CH₃，中心碳没有氢。"] }
+    ];
+
+    var ISOMER_TASKS = [
+      { id: "identify", title: "辨认同分异构体", lead: "C₃H₈O 的三张样品卡，先确定谁属于醇，再说明它们为何互为同分异构体。", hint: "—OH直接连接碳的是醇；C—O—C是醚。" },
+      { id: "straight", title: "直链工位：移动羟基", lead: "保持四碳直链，造出两种不同的 C₄H₁₀O 醇。反向编号不算新物质。", hint: "末端羟基和内侧羟基各产生一种不同的直链丁醇。" },
+      { id: "branched", title: "支链工位：重新连接碳", lead: "把四碳骨架换成2-甲基丙烷，再分别让羟基连接不同的碳。", hint: "支链骨架有端位CH₃和中心CH；羟基替换两种不等价位置上的一个氢。" },
+      { id: "duplicates", title: "反向图纸与越界样品", lead: "逐张核验：它是已有醇的另一种写法、新的醇，还是分子式相同但官能团不同的醚？", hint: "反向书写不生成新物质；醚中O连接两个碳。" },
+      { id: "challenge", title: "样卷式终局：列全且不重", lead: "独立列出 C₄H₁₀O 的全部四种醇，命名并核对结构简式。", hint: "先分直链与支链两种碳骨架；每种各有两种不等价的羟基位置。" }
+    ];
+
+    var ISOMERS = {
+      n1: { formula: "CH₃—CH₂—CH₂—CH₂—OH", name: "1-丁醇", names: ["1-丁醇","丁-1-醇"], forms: ["CH3CH2CH2CH2OH","HOCH2CH2CH2CH3","CH3(CH2)3OH","HO(CH2)3CH3"], graph: { chain: 4, oh: 1, branches: [0,0,0,0] }, why: "直链四碳，羟基在端位；分子式 C₄H₁₀O。" },
+      n2: { formula: "CH₃—CH(OH)—CH₂—CH₃", name: "2-丁醇", names: ["2-丁醇","丁-2-醇"], forms: ["CH3CH(OH)CH2CH3","CH3CH2CH(OH)CH3","CH3CH(OH)C2H5","C2H5CH(OH)CH3"], graph: { chain: 4, oh: 2, branches: [0,0,0,0] }, why: "直链四碳，羟基在内侧；从近羟基端编号为2。" },
+      b1: { formula: "(CH₃)₂CH—CH₂—OH", name: "2-甲基-1-丙醇", names: ["2-甲基-1-丙醇","2-甲基丙-1-醇"], forms: ["(CH3)2CHCH2OH","HOCH2CH(CH3)2","HOCH2CH(CH3)CH3","CH3CH(CH3)CH2OH","CH3CH(CH2OH)CH3"], graph: { chain: 3, oh: 1, branches: [0,1,0] }, why: "三碳主链，2号有甲基，端位连羟基。" },
+      b2: { formula: "(CH₃)₃C—OH", name: "2-甲基-2-丙醇", names: ["2-甲基-2-丙醇","2-甲基丙-2-醇"], forms: ["(CH3)3COH","HOC(CH3)3","CH3C(CH3)(OH)CH3","CH3C(OH)(CH3)CH3","CH3C(CH3)2OH","(CH3)3C(OH)"], graph: { chain: 3, oh: 2, branches: [0,1,0] }, why: "三碳主链，2号有甲基，中心碳连羟基。" }
+    };
+
+    var DUPLICATES = [
+      { id: "reverse", formula: "HO—CH₂—CH₂—CH₂—CH₃", answer: "duplicate", why: "与1-丁醇相同，只是从另一端书写。" },
+      { id: "inside", formula: "CH₃—CH₂—CH(OH)—CH₃", answer: "duplicate", why: "与2-丁醇相同，羟基仍连接内侧碳。" },
+      { id: "ether", formula: "CH₃—CH₂—O—CH₂—CH₃", answer: "ether", why: "分子式虽为C₄H₁₀O，但为醚；O连接两个碳。" },
+      { id: "branch", formula: "HO—CH₂—CH(CH₃)—CH₃", answer: "duplicate", why: "与2-甲基-1-丙醇相同，仅反向书写。" }
+    ];
+
+    var LAB_TASKS = [
+      { id: "screen", title: "第一份样品：筛选线索", lead: "A、B、C 的分子式均为 C₃H₈O，候选为1-丙醇、甲氧基乙烷和2-丙醇。选择检测，找出醚。", hint: "两种丙醇在本教学模型的氧化试验中有变化；醚没有。阴性结论不能脱离候选范围。", required: ["oxidation"], output: "在给定 C₃H₈O 候选中，氧化无变化的B为甲氧基乙烷。", keys: { test: "oxidation", bottle: "B", scope: "bounded" } },
+      { id: "iodoform", title: "第二份样品：定位特定仲醇", lead: "四种 C₄H₁₀O 醇的结构已知。试找出在本模拟条件下呈碘仿阳性的那一种。", hint: "碘仿阳性与 CH₃—CH(OH)— 片段有关；它不是所有仲醇的通用结论。", required: ["iodoform"], output: "2-丁醇具有 CH₃—CH(OH)— 片段，出现黄色沉淀。", keys: { test: "iodoform", alcohol: "n2", scope: "specific" } },
+      { id: "oxidation", title: "第三份样品：辨认叔醇", lead: "观察四种丁醇在相同氧化模型下的结果，找出不能按通常方式氧化的叔醇。", hint: "与—OH相连的碳上若没有氢，通常不能被这类氧化剂氧化。", required: ["oxidation"], output: "2-甲基-2-丙醇在模拟条件下无明显氧化变化。", keys: { alcohol: "b2", reason: "noH" } },
+      { id: "limits", title: "第四份样品：证据不足时停止", lead: "P与Q分别是1-丁醇或2-甲基-1-丙醇。比较筛查结果，再选择能区分它们的新增证据。", hint: "两者都是伯醇，氧化变色与碘仿阴性不足以辨别；比较已确认的受控氧化产物结构。", required: ["oxidation","iodoform","products"], output: "前两项结果一致；产物P为丁醛、Q为2-甲基丙醛，据此识别Q为支链伯醇。", keys: { limit: "insufficient", next: "products", branched: "Q" } },
+      { id: "casefile", title: "终局：四瓶样品结案", lead: "未知样品 A、B、C、D 均为 C₄H₁₀O 醇，候选各不相同。读完记录，把四瓶与结构对应。", hint: "先用氧化无变化找叔醇，再用碘仿阳性找2-丁醇；两种伯醇还需比较受控氧化产物。", required: ["oxidation","iodoform","products"], output: "A为2-丁醇，B为2-甲基-1-丙醇，C为2-甲基-2-丙醇，D为1-丁醇。", keys: { A: "n2", B: "b1", C: "b2", D: "n1", reason: "combination" } }
+    ];
+
+    var TESTS = {
+      oxidation: "酸化重铬酸盐氧化（模拟）",
+      iodoform: "碘仿反应（模拟）",
+      products: "受控氧化产物结构对照（模拟）",
+      bromine: "溴水（模拟）",
+      ferric: "三氯化铁（模拟）"
+    };
+    var LAB_FORMULAS = { n1: "CH₃CH₂CH₂CH₂OH", n2: "CH₃CH(OH)CH₂CH₃", b1: "(CH₃)₂CHCH₂OH", b2: "(CH₃)₃COH" };
+    var LAB_NAMES = { n1: "1-丁醇", n2: "2-丁醇", b1: "2-甲基-1-丙醇", b2: "2-甲基-2-丙醇" };
+    var SAMPLE_IDS = { screen: ["A","B","C"], iodoform: ["n1","b2","n2","b1"], oxidation: ["b1","n2","b2","n1"], limits: ["P","Q"], casefile: ["A","B","C","D"] };
+    var LAB_MODEL = {
+      screen: {
+        oxidation: { A: "橙色 → 绿色", B: "橙色不变", C: "橙色 → 绿色" },
+        iodoform: { A: "无黄色沉淀", B: "无黄色沉淀", C: "有黄色沉淀" },
+        bromine: { A: "颜色无明显变化", B: "颜色无明显变化", C: "颜色无明显变化" },
+        ferric: { A: "无特征显色", B: "无特征显色", C: "无特征显色" }
+      },
+      iodoform: {
+        iodoform: { n1: "无黄色沉淀", b2: "无黄色沉淀", n2: "有黄色沉淀", b1: "无黄色沉淀" },
+        oxidation: { n1: "橙色 → 绿色", b2: "橙色不变", n2: "橙色 → 绿色", b1: "橙色 → 绿色" },
+        ferric: { n1: "无特征显色", b2: "无特征显色", n2: "无特征显色", b1: "无特征显色" }
+      },
+      oxidation: {
+        oxidation: { b1: "橙色 → 绿色", n2: "橙色 → 绿色", b2: "橙色不变", n1: "橙色 → 绿色" },
+        iodoform: { b1: "无黄色沉淀", n2: "有黄色沉淀", b2: "无黄色沉淀", n1: "无黄色沉淀" }
+      },
+      limits: {
+        oxidation: { P: "橙色 → 绿色", Q: "橙色 → 绿色" },
+        iodoform: { P: "无黄色沉淀", Q: "无黄色沉淀" },
+        products: { P: "CH₃CH₂CH₂CHO（丁醛）", Q: "(CH₃)₂CHCHO（2-甲基丙醛）" }
+      },
+      casefile: {
+        oxidation: { A: "橙色 → 绿色", B: "橙色 → 绿色", C: "橙色不变", D: "橙色 → 绿色" },
+        iodoform: { A: "有黄色沉淀", B: "无黄色沉淀", C: "无黄色沉淀", D: "无黄色沉淀" },
+        products: { A: "CH₃COCH₂CH₃（2-丁酮）", B: "(CH₃)₂CHCHO（2-甲基丙醛）", C: "无对应氧化产物", D: "CH₃CH₂CH₂CHO（丁醛）" }
+      }
+    };
+
+    var LAB_CHOICES = {
+      screen: [
+        { key: "test", label: "哪项检测可先筛出醚？", options: [["","请选择"],["oxidation","酸化重铬酸盐氧化"],["iodoform","碘仿反应"],["bromine","溴水"],["ferric","三氯化铁"]] },
+        { key: "bottle", label: "哪瓶是甲氧基乙烷？", options: [["","请选择"],["A","A"],["B","B"],["C","C"]] },
+        { key: "scope", label: "怎样表述阴性证据的边界？", options: [["","请选择"],["bounded","只在给定候选中支持排除"],["universal","所有氧化阴性物质都是醚"]] }
+      ],
+      iodoform: [
+        { key: "test", label: "本题关键检测", options: [["","请选择"],["iodoform","碘仿反应"],["oxidation","氧化反应"],["ferric","三氯化铁"]] },
+        { key: "alcohol", label: "呈阳性的醇", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "scope", label: "结论边界", options: [["","请选择"],["specific","只说明具有相应结构片段者阳性"],["all-secondary","所有仲醇都阳性"]] }
+      ],
+      oxidation: [
+        { key: "alcohol", label: "无明显氧化变化的醇", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "reason", label: "结构原因", options: [["","请选择"],["noH","羟基所连碳上没有氢"],["branched","只因为存在支链"],["manyH","羟基所连碳上氢太多"]] }
+      ],
+      limits: [
+        { key: "limit", label: "前两项筛查能否区分P、Q？", options: [["","请选择"],["insufficient","不能，观察相同"],["enough","能，氧化已足够"]] },
+        { key: "next", label: "需要补充哪项证据？", options: [["","请选择"],["products","受控氧化产物结构"],["bromine","溴水"],["ferric","三氯化铁"]] },
+        { key: "branched", label: "哪瓶是支链伯醇？", options: [["","请选择"],["P","P"],["Q","Q"]] }
+      ],
+      casefile: [
+        { key: "A", label: "A瓶", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "B", label: "B瓶", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "C", label: "C瓶", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "D", label: "D瓶", options: [["","请选择"],["n1","1-丁醇"],["n2","2-丁醇"],["b1","2-甲基-1-丙醇"],["b2","2-甲基-2-丙醇"]] },
+        { key: "reason", label: "结案依据", options: [["","请选择"],["combination","组合氧化、碘仿和产物结构证据"],["one-test","只凭一次阴性结果"],["guess","按瓶号顺序猜测"]] }
+      ]
+    };
+
+    var STAGES = [
+      { id: "naming", number: 1, title: "命名侦探", badge: "命名证据官", icon: "🔎", goal: "主链 → 羟基编号 → 取代基 → 系统名称", tasks: NAMING_TASKS },
+      { id: "structure", number: 2, title: "结构简式工厂", badge: "结构拼装师", icon: "🏭", goal: "名称 → 连接关系 → 碳四价 → 结构简式", tasks: STRUCTURE_TASKS },
+      { id: "isomer", number: 3, title: "异构体工坊", badge: "异构体排查员", icon: "🧩", goal: "同分子式 → 碳骨架 → 羟基位置 → 去重", tasks: ISOMER_TASKS },
+      { id: "lab", number: 4, title: "鉴别实验室", badge: "鉴别证据官", icon: "🧪", goal: "候选范围 → 模拟检测 → 观察 → 有边界的结论", tasks: LAB_TASKS }
+    ];
+    var STAGE_OUTPUTS = [
+      "从含羟基碳的最长链命名，羟基优先取最小位次。",
+      "按名称拼碳链、支链与—OH，碳四价核对结构简式。",
+      "C₄H₁₀O的醇有四种；反向书写去重，醚另计。",
+      "组合氧化、碘仿和产物结构证据，结论限定候选范围。"
+    ];
+
+    function byId(id) { return document.getElementById(id); }
+    function own(object, key) { return Object.prototype.hasOwnProperty.call(object, key); }
+    function node(tag, className, text) {
+      var element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined && text !== null) element.textContent = String(text);
+      return element;
+    }
+    function append(parent) {
+      for (var i = 1; i < arguments.length; i += 1) parent.appendChild(arguments[i]);
+      return parent;
+    }
+    function deepCopy(value) { return JSON.parse(JSON.stringify(value)); }
+    function filledArray(length, value) {
+      var result = [];
+      for (var i = 0; i < length; i += 1) result.push(value);
+      return result;
+    }
+    function pad2(value) { return value < 10 ? "0" + value : String(value); }
+    function localDisplay(date) {
+      return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) + " " + pad2(date.getHours()) + ":" + pad2(date.getMinutes()) + ":" + pad2(date.getSeconds());
+    }
+    function compactStamp(date) {
+      return date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate()) + "-" + pad2(date.getHours()) + pad2(date.getMinutes()) + pad2(date.getSeconds());
+    }
+    function displayAtOffset(isoText, offset) {
+      return new Date(Date.parse(isoText) - offset * 60000).toISOString().slice(0, 19).replace("T", " ");
+    }
+    function formatDuration(ms) {
+      var seconds = Math.max(0, Math.floor(ms / 1000));
+      var hours = Math.floor(seconds / 3600);
+      var minutes = Math.floor((seconds % 3600) / 60);
+      var rest = seconds % 60;
+      return hours > 0 ? pad2(hours) + ":" + pad2(minutes) + ":" + pad2(rest) : pad2(minutes) + ":" + pad2(rest);
+    }
+    function iso(value) {
+      return typeof value === "string" && !isNaN(Date.parse(value)) && new Date(value).toISOString() === value;
+    }
+    function unicodeNormalize(value) {
+      var text = String(value || "").trim();
+      return typeof text.normalize === "function" ? text.normalize("NFKC") : text;
+    }
+    function normalizeName(value) {
+      return unicodeNormalize(value).toLowerCase().replace(/[，、]/g, ",").replace(/[－—–﹣−]/g, "-").replace(/(\d(?:,\d)*)\s+(?=[\u3400-\u9fff])/g, "$1-").replace(/\s+/g, "");
+    }
+    function normalizeFormula(value) {
+      return unicodeNormalize(value).toUpperCase().replace(/[₀₁₂₃₄₅₆₇₈₉]/g, function (character) {
+        return String("₀₁₂₃₄₅₆₇₈₉".indexOf(character));
+      }).replace(/[（）]/g, function (character) { return character === "（" ? "(" : ")"; }).replace(/[－—–﹣\s·]/g, "").replace(/-/g, "");
+    }
+    function uniqueStrings(list) {
+      var seen = {};
+      for (var i = 0; i < list.length; i += 1) {
+        if (typeof list[i] !== "string" || own(seen, list[i])) return false;
+        seen[list[i]] = true;
+      }
+      return true;
+    }
+    function hashSeed(text) {
+      var hash = 2166136261;
+      for (var i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul ? Math.imul(hash, 16777619) : (hash * 16777619);
+      }
+      return hash >>> 0;
+    }
+    function seededRandom(seed) {
+      var value = seed >>> 0;
+      return function () {
+        value += 0x6D2B79F5;
+        var result = value;
+        result = Math.imul ? Math.imul(result ^ (result >>> 15), result | 1) : ((result ^ (result >>> 15)) * (result | 1));
+        result ^= result + (Math.imul ? Math.imul(result ^ (result >>> 7), result | 61) : ((result ^ (result >>> 7)) * (result | 61)));
+        return ((result ^ (result >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function stableShuffle(list, seedText) {
+      var result = list.slice();
+      var random = seededRandom(hashSeed(seedText));
+      for (var i = result.length - 1; i > 0; i -= 1) {
+        var index = Math.floor(random() * (i + 1));
+        var current = result[i];
+        result[i] = result[index];
+        result[index] = current;
+      }
+      return result;
+    }
+
+    function freshAnswer() {
+      return {
+        attempts: 0,
+        done: false,
+        hintUsed: false,
+        errorTags: [],
+        completedAt: null,
+        completedDisplay: "",
+        snapshot: null
+      };
+    }
+    function blankStructureDraft() {
+      return { chain: null, oh: null, branches: [], hydrogens: [], formula: "" };
+    }
+    function blankWork(stageIndex) {
+      if (stageIndex === 0) return { selections: { chain: "", numbering: "", oh: "", branch: "" }, name: "" };
+      if (stageIndex === 1) return { draft: blankStructureDraft() };
+      if (stageIndex === 2) return { selection: {}, pieces: [], draft: { skeleton: "straight", position: "1", name: "", formula: "" } };
+      return { chosenTest: "", runs: [], selection: {} };
+    }
+    function freshStage(stageIndex) {
+      var answers = {};
+      var works = {};
+      var tasks = STAGES[stageIndex].tasks;
+      for (var i = 0; i < tasks.length; i += 1) {
+        answers[tasks[i].id] = freshAnswer();
+        works[tasks[i].id] = blankWork(stageIndex);
+      }
+      return {
+        currentTask: 0,
+        answers: answers,
+        works: works,
+        wrongIds: [],
+        masteredAt: null,
+        masteredDisplay: ""
+      };
+    }
+    function freshState() {
+      var stages = [];
+      for (var i = 0; i < STAGES.length; i += 1) stages.push(freshStage(i));
+      return {
+        schema: SCHEMA_VERSION,
+        version: VERSION,
+        identityLocked: false,
+        identity: { className: "", name: "", studentId: "" },
+        sessionId: "",
+        startedAt: null,
+        startedDisplay: "",
+        timezoneOffset: null,
+        activeElapsedMs: 0,
+        currentStage: 0,
+        stages: stages,
+        soundEnabled: true,
+        endedAt: null,
+        endedDisplay: "",
+        integrityIssue: ""
+      };
+    }
+
+    function containsNormalized(list, value, normalizer) {
+      var target = normalizer(value);
+      for (var i = 0; i < list.length; i += 1) if (normalizer(list[i]) === target) return true;
+      return false;
+    }
+    function namingAccepted(task, value) { return containsNormalized(task.accepted, value, normalizeName); }
+    function namingCommon(task, value) { return containsNormalized(task.commonNames, value, normalizeName); }
+
+    function carbonGraph(formula) {
+      var source = normalizeFormula(formula);
+      var position = 0;
+      var leadingOH = false;
+      var hasOH = false;
+      var pendingMethyl = 0;
+      var previous = -1;
+      var atoms = [];
+      if (source.slice(0, 2) === "HO") { leadingOH = true; position = 2; }
+      function addAtom(hydrogen, anchor) {
+        var id = atoms.length;
+        atoms.push({ h: hydrogen, oh: false, links: [] });
+        if (anchor >= 0) {
+          atoms[id].links.push(anchor);
+          atoms[anchor].links.push(id);
+        }
+        return id;
+      }
+      function addMethyl(anchor, count) {
+        for (var n = 0; n < count; n += 1) addAtom(3, anchor);
+      }
+      while (position < source.length) {
+        var tail = source.slice(position);
+        if (tail.slice(0, 5) === "(CH3)") {
+          position += 5;
+          var count = 1;
+          if (source.charAt(position) === "2" || source.charAt(position) === "3") {
+            count = Number(source.charAt(position));
+            position += 1;
+          }
+          if (previous < 0) pendingMethyl += count;
+          else addMethyl(previous, count);
+          continue;
+        }
+        if (tail.slice(0, 4) === "(OH)" || tail === "OH") {
+          if (previous < 0 || hasOH) return null;
+          atoms[previous].oh = true;
+          hasOH = true;
+          position += tail.slice(0, 4) === "(OH)" ? 4 : 2;
+          continue;
+        }
+        var match = /^(CH3|CH2|CH|C)/.exec(tail);
+        if (!match) return null;
+        var token = match[0];
+        var hydrogen = token === "C" ? 0 : token === "CH" ? 1 : Number(token.slice(2));
+        var atomId = addAtom(hydrogen, previous);
+        if (leadingOH && !hasOH) {
+          atoms[atomId].oh = true;
+          hasOH = true;
+        }
+        if (pendingMethyl) {
+          addMethyl(atomId, pendingMethyl);
+          pendingMethyl = 0;
+        }
+        previous = atomId;
+        position += token.length;
+      }
+      if (!hasOH || pendingMethyl || atoms.length < 2 || atoms.length > 5) return null;
+      for (var i = 0; i < atoms.length; i += 1) {
+        if (atoms[i].h + atoms[i].links.length + (atoms[i].oh ? 1 : 0) !== 4) return null;
+      }
+      return atoms;
+    }
+    function taskGraph(spec) {
+      var atoms = [];
+      var i;
+      for (i = 0; i < spec.chain; i += 1) atoms.push({ h: 0, oh: spec.oh === i + 1, links: [] });
+      for (i = 0; i < spec.chain; i += 1) {
+        if (i > 0) {
+          atoms[i].links.push(i - 1);
+          atoms[i - 1].links.push(i);
+        }
+        for (var j = 0; j < spec.branches[i]; j += 1) {
+          var id = atoms.length;
+          atoms.push({ h: 3, oh: false, links: [i] });
+          atoms[i].links.push(id);
+        }
+      }
+      for (i = 0; i < atoms.length; i += 1) {
+        if (atoms[i].h !== 3) atoms[i].h = 4 - atoms[i].links.length - (atoms[i].oh ? 1 : 0);
+      }
+      return atoms;
+    }
+    function sameGraph(left, right) {
+      if (!left || !right || left.length !== right.length) return false;
+      var used = {};
+      var mapping = [];
+      function walk(index) {
+        if (index === left.length) return true;
+        var atom = left[index];
+        for (var j = 0; j < right.length; j += 1) {
+          var candidate = right[j];
+          if (own(used, j) || atom.h !== candidate.h || atom.oh !== candidate.oh || atom.links.length !== candidate.links.length) continue;
+          var linked = true;
+          for (var k = 0; k < atom.links.length; k += 1) {
+            var prior = atom.links[k];
+            if (prior < index && candidate.links.indexOf(mapping[prior]) < 0) linked = false;
+          }
+          if (!linked) continue;
+          used[j] = true;
+          mapping[index] = j;
+          if (walk(index + 1)) return true;
+          delete used[j];
+        }
+        return false;
+      }
+      return walk(0);
+    }
+    function structureFormulaAccepted(task, formula) {
+      var normalized = normalizeFormula(formula);
+      if (normalized === "C2H5OH") return task.id === "ethanol";
+      return sameGraph(carbonGraph(normalized), taskGraph(task));
+    }
+    function isomerFormulaAccepted(id, formula) {
+      var info = ISOMERS[id];
+      if (!info) return false;
+      if (containsNormalized(info.forms, formula, normalizeFormula)) return true;
+      return sameGraph(carbonGraph(formula), taskGraph(info.graph));
+    }
+    function isomerNameAccepted(id, value) {
+      return own(ISOMERS, id) && containsNormalized(ISOMERS[id].names, value, normalizeName);
+    }
+    function ownBonds(draft, index) {
+      return (index > 0 ? 1 : 0) + (index < draft.chain - 1 ? 1 : 0) + draft.branches[index] + (draft.oh === index + 1 ? 1 : 0);
+    }
+    function generatedFormula(draft) {
+      var pieces = [];
+      for (var n = draft.chain - 1; n >= 0; n -= 1) {
+        var hydrogen = draft.hydrogens[n];
+        var piece = hydrogen === 0 ? "C" : hydrogen === 1 ? "CH" : "CH" + hydrogen;
+        if (draft.branches[n]) piece += draft.branches[n] === 1 ? "(CH3)" : "(CH3)" + draft.branches[n];
+        if (draft.oh === n + 1) piece += n === 0 ? "OH" : "(OH)";
+        pieces.push(piece);
+      }
+      return pieces.join("");
+    }
+    function molecularFormula(draft) {
+      var branchCount = 0;
+      var hydrogenCount = 0;
+      for (var i = 0; i < draft.branches.length; i += 1) branchCount += draft.branches[i];
+      for (var j = 0; j < draft.hydrogens.length; j += 1) hydrogenCount += draft.hydrogens[j];
+      return "C" + (draft.chain + branchCount) + "H" + (hydrogenCount + branchCount * 3 + 1) + "O";
+    }
+    function isomerIdFor(skeleton, position) {
+      var p = String(position);
+      if (skeleton === "straight") return { "1": "n1", "2": "n2", "3": "n2", "4": "n1" }[p] || null;
+      if (skeleton === "branch") return { "1": "b1", "2": "b2", "3": "b1" }[p] || null;
+      return null;
+    }
+    function simulateLab(taskId, testId) {
+      if (!own(LAB_MODEL, taskId) || !own(LAB_MODEL[taskId], testId)) return null;
+      var samples = SAMPLE_IDS[taskId];
+      var observations = [];
+      for (var i = 0; i < samples.length; i += 1) {
+        observations.push({ bottle: samples[i], observation: LAB_MODEL[taskId][testId][samples[i]] });
+      }
+      return observations;
+    }
+
+    function evaluation(missing, errors) { return { missing: missing, errors: errors }; }
+    function evaluateNaming(task, work) {
+      var missing = [];
+      var fields = ["chain","numbering","oh","branch"];
+      for (var i = 0; i < fields.length; i += 1) if (!work.selections[fields[i]]) missing.push(fields[i] === "chain" ? "主链碳数" : fields[i] === "numbering" ? "编号规则" : fields[i] === "oh" ? "羟基位次" : "取代基");
+      if (!String(work.name || "").trim()) missing.push("系统名称");
+      if (missing.length) return evaluation(missing, []);
+      var errors = [];
+      for (var j = 0; j < fields.length; j += 1) {
+        var field = fields[j];
+        if (work.selections[field] !== task.expected[field]) errors.push({ tag: field, message: task.feedback[field] });
+      }
+      if (!namingAccepted(task, work.name)) {
+        errors.push({
+          tag: "name",
+          message: namingCommon(task, work.name) ? "你写的是可识别的习惯名称。本关训练系统命名，请按主链、羟基位次和取代基重新组织名称。" : "名称与证据链不一致。请核对数字、逗号、连接号、母体和取代基；全角数字与常见中文标点可自动归一化。"
+        });
+      }
+      return evaluation([], errors);
+    }
+    function gradeStructure(task, work) {
+      var draft = work.draft;
+      var missing = [];
+      if (draft.chain !== 2 && draft.chain !== 3) missing.push("主链碳数");
+      if (draft.chain === 2 || draft.chain === 3) {
+        if (typeof draft.oh !== "number" || draft.oh < 1 || draft.oh > draft.chain) missing.push("—OH的位次");
+        for (var i = 0; i < draft.chain; i += 1) {
+          if ([0,1,2].indexOf(draft.branches[i]) < 0) missing.push("C" + (i + 1) + "的甲基数");
+          if ([0,1,2,3,4].indexOf(draft.hydrogens[i]) < 0) missing.push("C" + (i + 1) + "的氢数");
+        }
+      }
+      if (!String(draft.formula || "").trim()) missing.push("结构简式");
+      if (missing.length) return evaluation(missing, []);
+      var errors = [];
+      if (draft.chain !== task.chain) errors.push({ tag: "主链", message: "名称中的母体表示含羟基碳的最长主链有" + task.chain + "个碳；你目前选择了" + draft.chain + "个。" });
+      if (draft.oh !== task.oh) errors.push({ tag: "羟基", message: "按“羟基优先、位次最小”编号后，—OH应接在C" + task.oh + "，当前接在C" + draft.oh + "。" });
+      var branchMismatch = false;
+      for (var b = 0; b < Math.max(task.branches.length, draft.branches.length); b += 1) {
+        if ((task.branches[b] || 0) !== (draft.branches[b] || 0)) branchMismatch = true;
+      }
+      if (branchMismatch) errors.push({ tag: "甲基", message: task.branches.indexOf(1) >= 0 || task.branches.indexOf(2) >= 0 ? "名称中的取代基位次和个数与当前拼装不一致，请逐个核对主链碳。" : "这个名称没有甲基取代基，主链之外不应再接—CH₃。" });
+      for (var h = 0; h < draft.chain; h += 1) {
+        var bonds = ownBonds(draft, h);
+        if (bonds + draft.hydrogens[h] !== 4) errors.push({ tag: "碳四价", message: "C" + (h + 1) + "已有" + bonds + "条非氢键，补了" + draft.hydrogens[h] + "个H，合计" + (bonds + draft.hydrogens[h]) + "；碳应恰好形成4个键。" });
+      }
+      if (!structureFormulaAccepted(task, draft.formula)) errors.push({ tag: "简式", message: "结构简式“" + draft.formula + "”与题名的连接关系不符。支持反向书写和等价括号写法；乙醇也可写C2H5OH。像C3H7OH这类不能唯一说明连接关系的式子需写得更完整。" });
+      return evaluation([], errors);
+    }
+    function evaluateIsomer(task, work) {
+      var missing = [];
+      if (task.id === "identify") {
+        var identifyKeys = ["p1","p2","ether","reason"];
+        for (var i = 0; i < identifyKeys.length; i += 1) if (!work.selection[identifyKeys[i]]) missing.push("样品判断或关系结论");
+      } else if (task.id === "duplicates") {
+        for (var d = 0; d < DUPLICATES.length; d += 1) if (!work.selection[DUPLICATES[d].id]) missing.push("图纸" + (d + 1) + "的判断");
+        if (!work.selection.count) missing.push("醇的种数");
+      } else {
+        var required = task.id === "challenge" ? 4 : 2;
+        if (work.pieces.length < required) missing.push("图纸架还差" + (required - work.pieces.length) + "张");
+        if (task.id === "challenge" && !work.selection.reason) missing.push("同分异构体关系结论");
+      }
+      if (missing.length) return evaluation(missing, []);
+      var errors = [];
+      if (task.id === "identify") {
+        var selected = [];
+        var identityKeys = ["p1","ether","p2"];
+        for (var s = 0; s < identityKeys.length; s += 1) if (work.selection[identityKeys[s]] === "alcohol") selected.push(identityKeys[s]);
+        selected.sort();
+        if (selected.join(",") !== "p1,p2") errors.push({ tag: "官能团", message: "—OH直接连接碳才是醇；CH₃OCH₂CH₃中O连接两个碳，是醚。" });
+        if (work.selection.reason !== "connection") errors.push({ tag: "关系", message: "同分异构体必须分子式相同、原子连接方式不同。" });
+      } else if (task.id === "duplicates") {
+        for (var c = 0; c < DUPLICATES.length; c += 1) {
+          var card = DUPLICATES[c];
+          if (work.selection[card.id] !== card.answer) errors.push({ tag: "去重", message: card.formula + "：" + card.why });
+        }
+        if (work.selection.count !== "4") errors.push({ tag: "计数", message: "C₄H₁₀O的醇恰有4种；同分子式的醚另计，不列入醇清单。" });
+      } else {
+        var wanted = task.id === "straight" ? ["n1","n2"] : task.id === "branched" ? ["b1","b2"] : ["n1","n2","b1","b2"];
+        if (work.pieces.length !== wanted.length) errors.push({ tag: "数量", message: "需要" + wanted.length + "个结构，当前是" + work.pieces.length + "个。" });
+        var got = [];
+        for (var p = 0; p < work.pieces.length; p += 1) got.push(work.pieces[p].id);
+        if (!uniqueStrings(got)) errors.push({ tag: "重复", message: "图纸中有重复结构：反向书写或对称位置只计一种。" });
+        for (var w = 0; w < wanted.length; w += 1) if (got.indexOf(wanted[w]) < 0) errors.push({ tag: "覆盖", message: "碳骨架或羟基位置尚未覆盖本工单所需的全部异构体。" });
+        for (var g = 0; g < got.length; g += 1) if (wanted.indexOf(got[g]) < 0) errors.push({ tag: "越界", message: "图纸架中出现了本工单范围之外的结构。" });
+        for (var q = 0; q < work.pieces.length; q += 1) {
+          var piece = work.pieces[q];
+          if (!isomerNameAccepted(piece.id, piece.name)) errors.push({ tag: "命名", message: ISOMERS[piece.id].formula + "的名称与羟基或甲基位次不符。" });
+          if (task.id === "challenge" && !isomerFormulaAccepted(piece.id, piece.formula)) errors.push({ tag: "结构简式", message: ISOMERS[piece.id].name + "的手写结构简式与拼装模型不一致。" });
+        }
+        if (task.id === "challenge" && work.selection.reason !== "connection") errors.push({ tag: "关系", message: "正确结论应是“分子式相同、原子连接方式不同”。" });
+      }
+      return evaluation([], errors);
+    }
+    function evaluateLab(task, work) {
+      var missing = [];
+      for (var i = 0; i < task.required.length; i += 1) if (work.runs.indexOf(task.required[i]) < 0) missing.push("还需运行：" + TESTS[task.required[i]]);
+      for (var key in task.keys) if (own(task.keys, key) && !work.selection[key]) missing.push("结论项：" + key);
+      if (missing.length) return evaluation(missing, []);
+      var errors = [];
+      for (var field in task.keys) {
+        if (!own(task.keys, field) || work.selection[field] === task.keys[field]) continue;
+        var message = field + "的判断与已观察到的证据不一致，请复核。";
+        if (task.id === "screen" && field === "scope") message = "氧化阴性只在已知候选集合中支持排除B，不能推广为所有阴性物质都是醚。";
+        if (task.id === "iodoform" && field === "scope") message = "碘仿阳性只针对具有相应结构片段的化合物，不能断言所有仲醇都阳性。";
+        if (task.id === "limits" && field === "limit") message = "P和Q的氧化与碘仿观察完全一致，仅凭前两项无法区分。";
+        errors.push({ tag: field, message: message });
+      }
+      return evaluation([], errors);
+    }
+    function evaluateWork(stageIndex, taskIndex, work) {
+      var task = STAGES[stageIndex].tasks[taskIndex];
+      if (stageIndex === 0) return evaluateNaming(task, work);
+      if (stageIndex === 1) return gradeStructure(task, work);
+      if (stageIndex === 2) return evaluateIsomer(task, work);
+      return evaluateLab(task, work);
+    }
+
+    function summaryFor(stageIndex, taskIndex, snapshot) {
+      var task = STAGES[stageIndex].tasks[taskIndex];
+      if (stageIndex === 0) return task.answer + "。证据：" + task.evidence;
+      if (stageIndex === 1) return task.title + " → " + generatedFormula(snapshot.draft) + "；分子式 " + molecularFormula(snapshot.draft) + "；各碳均满足四价。";
+      if (stageIndex === 2) {
+        if (task.id === "identify") return "从C₃H₈O中找出1-丙醇、2-丙醇，并排除醚。";
+        if (task.id === "duplicates") return "去除反向重复并排除醚；确认C₄H₁₀O的醇共4种。";
+        var names = [];
+        for (var i = 0; i < snapshot.pieces.length; i += 1) names.push(ISOMERS[snapshot.pieces[i].id].name + "：" + ISOMERS[snapshot.pieces[i].id].formula);
+        return names.join("；") + "。";
+      }
+      return task.output;
+    }
+
+    function stageFormalDone(stageIndex, source) {
+      var record = source || state;
+      var tasks = STAGES[stageIndex].tasks;
+      for (var i = 0; i < tasks.length; i += 1) if (!record.stages[stageIndex].answers[tasks[i].id].done) return false;
+      return true;
+    }
+    function stageIsMastered(stageIndex, source) {
+      var record = source || state;
+      return stageFormalDone(stageIndex, record) && record.stages[stageIndex].wrongIds.length === 0;
+    }
+    function allMastered(source) {
+      var record = source || state;
+      for (var i = 0; i < STAGES.length; i += 1) if (!stageIsMastered(i, record)) return false;
+      return true;
+    }
+    function firstIncompleteTask(stageIndex, source) {
+      var record = source || state;
+      var tasks = STAGES[stageIndex].tasks;
+      for (var i = 0; i < tasks.length; i += 1) if (!record.stages[stageIndex].answers[tasks[i].id].done) return i;
+      return tasks.length;
+    }
+    function firstUnmasteredStage(source) {
+      var record = source || state;
+      for (var i = 0; i < STAGES.length; i += 1) if (!stageIsMastered(i, record)) return i;
+      return STAGES.length;
+    }
+    function doneCount(source) {
+      var record = source || state;
+      var count = 0;
+      for (var s = 0; s < STAGES.length; s += 1) {
+        for (var t = 0; t < STAGES[s].tasks.length; t += 1) if (record.stages[s].answers[STAGES[s].tasks[t].id].done) count += 1;
+      }
+      return count;
+    }
+    function calculateScore(source) {
+      return Math.min(GAME_MAX, doneCount(source || state) * TASK_POINTS);
+    }
+    function stageDoneCount(stageIndex, source) {
+      var record = source || state;
+      var count = 0;
+      for (var i = 0; i < STAGES[stageIndex].tasks.length; i += 1) if (record.stages[stageIndex].answers[STAGES[stageIndex].tasks[i].id].done) count += 1;
+      return count;
+    }
+    function stageAttempts(stageIndex, source) {
+      var record = source || state;
+      var total = 0;
+      for (var i = 0; i < STAGES[stageIndex].tasks.length; i += 1) total += record.stages[stageIndex].answers[STAGES[stageIndex].tasks[i].id].attempts;
+      return total;
+    }
+    function stageXp(stageIndex, source) {
+      var record = source || state;
+      var total = 0;
+      for (var i = 0; i < STAGES[stageIndex].tasks.length; i += 1) {
+        var answer = record.stages[stageIndex].answers[STAGES[stageIndex].tasks[i].id];
+        if (answer.done) total += answer.attempts === 1 && !answer.hintUsed ? 30 : 20;
+      }
+      return total;
+    }
+    function derivedTotals(source) {
+      var record = source || state;
+      var score = calculateScore(record);
+      var xp = 0;
+      var attempts = 0;
+      var streak = 0;
+      var best = 0;
+      var stop = false;
+      for (var s = 0; s < STAGES.length; s += 1) {
+        for (var t = 0; t < STAGES[s].tasks.length; t += 1) {
+          var answer = record.stages[s].answers[STAGES[s].tasks[t].id];
+          attempts += answer.attempts;
+          if (answer.done) xp += answer.attempts === 1 && !answer.hintUsed ? 30 : 20;
+          if (!stop) {
+            if (!answer.done) stop = true;
+            else if (answer.attempts === 1 && !answer.hintUsed) {
+              streak += 1;
+              if (streak > best) best = streak;
+            } else streak = 0;
+          }
+        }
+      }
+      var badges = 0;
+      for (var b = 0; b < STAGES.length; b += 1) if (stageIsMastered(b, record)) badges += 1;
+      return { score: score, xp: xp, attempts: attempts, streak: streak, best: best, badges: badges };
+    }
+
+    var ui = {
+      mode: "train",
+      conflict: false,
+      activeSegmentStart: null,
+      practiceStage: null,
+      practiceQueue: [],
+      practiceIndex: 0,
+      practiceWorks: {},
+      practiceDone: {},
+      hintIndex: {},
+      toastTimer: null,
+      petTimer: null,
+      petLine: "",
+      petMood: "curious",
+      audioContext: null,
+      scoreTimers: []
+    };
+
+    function isTimingActive() {
+      return state.identityLocked && !allMastered() && !document.hidden && !ui.conflict;
+    }
+    function startActiveSegment() {
+      if (isTimingActive() && ui.activeSegmentStart === null) ui.activeSegmentStart = performance.now();
+    }
+    function endActiveSegment(addElapsed) {
+      if (ui.activeSegmentStart !== null) {
+        if (addElapsed) state.activeElapsedMs += Math.max(0, performance.now() - ui.activeSegmentStart);
+        ui.activeSegmentStart = null;
+      }
+    }
+    function visibleElapsed() {
+      return state.activeElapsedMs + (ui.activeSegmentStart !== null && isTimingActive() ? Math.max(0, performance.now() - ui.activeSegmentStart) : 0);
+    }
+    function persistRaw() {
+      if (!state.identityLocked || ui.conflict) return;
+      var copy = deepCopy(state);
+      delete copy.integrityIssue;
+      try {
+        lastPersistedText = JSON.stringify(copy);
+        localStorage.setItem(STORAGE_KEY, lastPersistedText);
+      } catch (error) {
+        state.integrityIssue = "当前浏览器无法持续保存进度；请勿关闭页面。";
+      }
+    }
+    function saveState() {
+      if (!state.identityLocked || ui.conflict) return;
+      if (ui.activeSegmentStart !== null) {
+        if (!document.hidden && !allMastered()) endActiveSegment(true);
+        else endActiveSegment(false);
+      }
+      persistRaw();
+      startActiveSegment();
+    }
+
+    function isPlainObject(value) {
+      return value && typeof value === "object" && !Array.isArray(value);
+    }
+    function validateSimpleSelection(value, maxLength) {
+      if (!isPlainObject(value)) throw new Error("选择记录缺失");
+      var keys = Object.keys(value);
+      for (var i = 0; i < keys.length; i += 1) {
+        if (keys[i].length > 40 || typeof value[keys[i]] !== "string" || value[keys[i]].length > maxLength) throw new Error("选择记录格式无效");
+      }
+      return deepCopy(value);
+    }
+    function validateStructureDraft(raw) {
+      if (!isPlainObject(raw)) throw new Error("拼装工作区缺失");
+      var chain = raw.chain === null ? null : raw.chain;
+      if (chain !== null && chain !== 2 && chain !== 3) throw new Error("主链碳数无效");
+      var branches = Array.isArray(raw.branches) ? raw.branches.slice() : [];
+      var hydrogens = Array.isArray(raw.hydrogens) ? raw.hydrogens.slice() : [];
+      if (chain === null && (raw.oh !== null || branches.length || hydrogens.length)) throw new Error("未选主链却有连接信息");
+      if (chain !== null && (branches.length !== chain || hydrogens.length !== chain)) throw new Error("碳控件数量不一致");
+      if (raw.oh !== null && (typeof raw.oh !== "number" || raw.oh % 1 !== 0 || raw.oh < 1 || raw.oh > chain)) throw new Error("羟基位次无效");
+      for (var i = 0; i < branches.length; i += 1) if (branches[i] !== null && [0,1,2].indexOf(branches[i]) < 0) throw new Error("甲基数无效");
+      for (var j = 0; j < hydrogens.length; j += 1) if (hydrogens[j] !== null && [0,1,2,3,4].indexOf(hydrogens[j]) < 0) throw new Error("碳上氢数无效");
+      if (typeof raw.formula !== "string" || raw.formula.length > 80) throw new Error("结构简式输入无效");
+      return { chain: chain, oh: raw.oh, branches: branches, hydrogens: hydrogens, formula: raw.formula };
+    }
+    function validateWork(stageIndex, raw, taskIndex) {
+      if (!isPlainObject(raw)) throw new Error("工单工作区缺失");
+      if (stageIndex === 0) {
+        var selections = validateSimpleSelection(raw.selections, 40);
+        var allowed = { chain: ["","2","3","4","5"], numbering: ["","oh-near","far-from-oh","branch-near"], oh: ["","implicit","1","2","3"], branch: ["","none","2-methyl","2,2-dimethyl","1-methyl"] };
+        if (Object.keys(selections).length !== 4) throw new Error("命名证据字段数量无效");
+        for (var field in allowed) if (!own(selections, field) || allowed[field].indexOf(selections[field]) < 0) throw new Error("命名证据选项无效");
+        if (typeof raw.name !== "string" || raw.name.length > 40) throw new Error("名称输入无效");
+        return { selections: selections, name: raw.name };
+      }
+      if (stageIndex === 1) return { draft: validateStructureDraft(raw.draft) };
+      if (stageIndex === 2) {
+        var selection = validateSimpleSelection(raw.selection, 80);
+        if (!Array.isArray(raw.pieces) || raw.pieces.length > 4) throw new Error("图纸架数量无效");
+        var pieces = [];
+        for (var p = 0; p < raw.pieces.length; p += 1) {
+          var piece = raw.pieces[p];
+          if (!isPlainObject(piece) || !own(ISOMERS, piece.id) || typeof piece.name !== "string" || piece.name.length > 80 || typeof piece.formula !== "string" || piece.formula.length > 90) throw new Error("图纸记录无效");
+          pieces.push({ id: piece.id, name: piece.name, formula: piece.formula });
+        }
+        if (!isPlainObject(raw.draft) || ["straight","branch"].indexOf(raw.draft.skeleton) < 0 || ["1","2","3","4"].indexOf(raw.draft.position) < 0 || (raw.draft.skeleton === "branch" && raw.draft.position === "4") || typeof raw.draft.name !== "string" || raw.draft.name.length > 80 || typeof raw.draft.formula !== "string" || raw.draft.formula.length > 90) throw new Error("异构体草稿无效");
+        return { selection: selection, pieces: pieces, draft: { skeleton: raw.draft.skeleton, position: raw.draft.position, name: raw.draft.name, formula: raw.draft.formula } };
+      }
+      if (typeof taskIndex !== "number" || !STAGES[3].tasks[taskIndex]) throw new Error("鉴别工单索引无效");
+      var labTask = STAGES[3].tasks[taskIndex];
+      var chosen = typeof raw.chosenTest === "string" ? raw.chosenTest : "";
+      if (!Array.isArray(raw.runs) || !uniqueStrings(raw.runs)) throw new Error("检测记录无效");
+      if (!isPlainObject(raw.selection)) throw new Error("鉴别结论缺失");
+      if (chosen && !own(LAB_MODEL[labTask.id], chosen)) throw new Error("所选检测不属于当前工单");
+      for (var r = 0; r < raw.runs.length; r += 1) if (!own(LAB_MODEL[labTask.id], raw.runs[r])) throw new Error("检测记录含无效项目");
+      var labSelection = validateSimpleSelection(raw.selection, 80);
+      var allowedKeys = Object.keys(labTask.keys);
+      var selectedKeys = Object.keys(labSelection);
+      for (var sk = 0; sk < selectedKeys.length; sk += 1) if (allowedKeys.indexOf(selectedKeys[sk]) < 0) throw new Error("鉴别结论含额外字段");
+      return { chosenTest: chosen, runs: raw.runs.slice(), selection: labSelection };
+    }
+    function validateAnswer(raw) {
+      if (!isPlainObject(raw) || typeof raw.done !== "boolean" || typeof raw.hintUsed !== "boolean" || typeof raw.attempts !== "number" || raw.attempts % 1 !== 0 || raw.attempts < 0 || raw.attempts > 10000) throw new Error("正式作答记录无效");
+      if (!Array.isArray(raw.errorTags) || !uniqueStrings(raw.errorTags) || raw.errorTags.length > 15) throw new Error("错因记录无效");
+      for (var i = 0; i < raw.errorTags.length; i += 1) if (raw.errorTags[i].length > 100) throw new Error("错因记录过长");
+      return {
+        attempts: raw.attempts,
+        done: raw.done,
+        hintUsed: raw.hintUsed,
+        errorTags: raw.errorTags.slice(),
+        completedAt: raw.completedAt,
+        completedDisplay: raw.completedDisplay,
+        snapshot: raw.snapshot
+      };
+    }
+    function validateSaved(raw) {
+      if (!isPlainObject(raw) || raw.schema !== SCHEMA_VERSION || raw.version !== VERSION || raw.identityLocked !== true) throw new Error("存档版本或身份锁定状态不匹配");
+      if (!isPlainObject(raw.identity)) throw new Error("身份记录缺失");
+      var identity = {
+        className: String(raw.identity.className || "").trim(),
+        name: String(raw.identity.name || "").trim(),
+        studentId: String(raw.identity.studentId || "")
+      };
+      if (!identity.className || identity.className.length > 30 || !identity.name || identity.name.length > 20 || !/^\d{10}$/.test(identity.studentId)) throw new Error("身份或学号格式无效");
+      if (!iso(raw.startedAt) || typeof raw.startedDisplay !== "string" || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw.startedDisplay) || typeof raw.timezoneOffset !== "number" || raw.timezoneOffset % 1 !== 0 || Math.abs(raw.timezoneOffset) > 840) throw new Error("开始时间或时区记录无效");
+      if (raw.startedDisplay !== displayAtOffset(raw.startedAt, raw.timezoneOffset)) throw new Error("开始时间显示与锁定时刻不一致");
+      var expectedSession = "ALC4G-" + raw.startedDisplay.slice(0,10).replace(/-/g,"") + "-" + raw.startedDisplay.slice(11).replace(/:/g,"") + "-" + identity.studentId.slice(-4);
+      if (raw.sessionId !== expectedSession) throw new Error("训练编号与身份、开始时间不一致");
+      if (typeof raw.activeElapsedMs !== "number" || !isFinite(raw.activeElapsedMs) || raw.activeElapsedMs < 0 || raw.activeElapsedMs > 1e11) throw new Error("活动用时无效");
+      if (typeof raw.soundEnabled !== "boolean" || typeof raw.currentStage !== "number" || raw.currentStage % 1 !== 0 || raw.currentStage < 0 || raw.currentStage >= STAGES.length) throw new Error("声音或关卡位置无效");
+      if (!Array.isArray(raw.stages) || raw.stages.length !== STAGES.length) throw new Error("四关记录缺失");
+
+      var next = freshState();
+      next.identityLocked = true;
+      next.identity = identity;
+      next.sessionId = raw.sessionId;
+      next.startedAt = raw.startedAt;
+      next.startedDisplay = raw.startedDisplay;
+      next.timezoneOffset = raw.timezoneOffset;
+      next.activeElapsedMs = raw.activeElapsedMs;
+      next.currentStage = raw.currentStage;
+      next.soundEnabled = raw.soundEnabled;
+      var previousEvent = Date.parse(raw.startedAt);
+      var progressionBlocked = false;
+      var derivedFirstUnmastered = STAGES.length;
+
+      for (var s = 0; s < STAGES.length; s += 1) {
+        var sourceStage = raw.stages[s];
+        if (!isPlainObject(sourceStage) || !isPlainObject(sourceStage.answers) || !isPlainObject(sourceStage.works) || !Array.isArray(sourceStage.wrongIds) || !uniqueStrings(sourceStage.wrongIds)) throw new Error("第" + (s + 1) + "关记录结构无效");
+        var targetStage = freshStage(s);
+        var tasks = STAGES[s].tasks;
+        var seenIncomplete = false;
+        var firstIncomplete = tasks.length;
+        for (var t = 0; t < tasks.length; t += 1) {
+          var task = tasks[t];
+          if (!own(sourceStage.answers, task.id) || !own(sourceStage.works, task.id)) throw new Error("第" + (s + 1) + "关工单缺失");
+          var answer = validateAnswer(sourceStage.answers[task.id]);
+          var work = validateWork(s, sourceStage.works[task.id], t);
+          if (progressionBlocked && (answer.attempts > 0 || answer.done)) throw new Error("未解锁关卡存在正式进度");
+          if (answer.done) {
+            if (seenIncomplete || answer.attempts < 1 || !iso(answer.completedAt) || answer.completedDisplay !== displayAtOffset(answer.completedAt, raw.timezoneOffset) || Date.parse(answer.completedAt) < previousEvent || answer.snapshot === null) throw new Error("第" + (s + 1) + "关完成顺序或时间无效");
+            var snapshot = validateWork(s, answer.snapshot, t);
+            var checked = evaluateWork(s, t, snapshot);
+            if (checked.missing.length || checked.errors.length) throw new Error("第" + (s + 1) + "关通过快照不符合判定");
+            answer.snapshot = snapshot;
+            previousEvent = Date.parse(answer.completedAt);
+          } else {
+            if (!seenIncomplete) firstIncomplete = t;
+            seenIncomplete = true;
+            if (answer.completedAt !== null || answer.completedDisplay !== "" || answer.snapshot !== null) throw new Error("未完成工单含通过快照");
+            if (answer.attempts > 0 && answer.errorTags.length === 0) throw new Error("错误提交缺少错因记录");
+          }
+          if (answer.done && answer.errorTags.length > 0 && answer.attempts < 2) throw new Error("错因与正式尝试次数不一致");
+          if (answer.done && answer.attempts > 1 && answer.errorTags.length === 0) throw new Error("多次正式尝试缺少错因记录");
+          targetStage.answers[task.id] = answer;
+          targetStage.works[task.id] = work;
+        }
+        if (typeof sourceStage.currentTask !== "number" || sourceStage.currentTask % 1 !== 0 || sourceStage.currentTask < 0 || sourceStage.currentTask >= tasks.length || (firstIncomplete < tasks.length && sourceStage.currentTask > firstIncomplete)) throw new Error("第" + (s + 1) + "关浏览位置越过未解锁工单");
+        targetStage.currentTask = sourceStage.currentTask;
+        for (var w = 0; w < sourceStage.wrongIds.length; w += 1) {
+          var wrongId = sourceStage.wrongIds[w];
+          var taskIndex = -1;
+          for (var k = 0; k < tasks.length; k += 1) if (tasks[k].id === wrongId) taskIndex = k;
+          if (taskIndex < 0) throw new Error("错题清单含未知工单");
+          var wrongAnswer = targetStage.answers[wrongId];
+          if (wrongAnswer.attempts < 1 || wrongAnswer.errorTags.length === 0 || (wrongAnswer.done && wrongAnswer.attempts < 2)) throw new Error("错题清单缺少对应错误提交");
+        }
+        targetStage.wrongIds = sourceStage.wrongIds.slice();
+        var mastered = firstIncomplete === tasks.length && targetStage.wrongIds.length === 0;
+        if (mastered) {
+          if (!iso(sourceStage.masteredAt) || sourceStage.masteredDisplay !== displayAtOffset(sourceStage.masteredAt, raw.timezoneOffset) || Date.parse(sourceStage.masteredAt) < previousEvent) throw new Error("第" + (s + 1) + "关通关时间无效");
+          targetStage.masteredAt = sourceStage.masteredAt;
+          targetStage.masteredDisplay = sourceStage.masteredDisplay;
+          previousEvent = Date.parse(sourceStage.masteredAt);
+        } else {
+          if (sourceStage.masteredAt !== null || sourceStage.masteredDisplay !== "") throw new Error("第" + (s + 1) + "关尚未掌握却已有通关时间");
+          if (derivedFirstUnmastered === STAGES.length) derivedFirstUnmastered = s;
+          progressionBlocked = true;
+        }
+        next.stages[s] = targetStage;
+      }
+      if (derivedFirstUnmastered < STAGES.length && next.currentStage > derivedFirstUnmastered) throw new Error("当前关卡越过未解锁关卡");
+      if (derivedFirstUnmastered === STAGES.length) {
+        if (!iso(raw.endedAt) || raw.endedDisplay !== displayAtOffset(raw.endedAt, raw.timezoneOffset) || raw.endedAt !== next.stages[STAGES.length - 1].masteredAt) throw new Error("最终结束时间与第四关通关时间不一致");
+        next.endedAt = raw.endedAt;
+        next.endedDisplay = raw.endedDisplay;
+      } else if (raw.endedAt !== null || raw.endedDisplay !== "") throw new Error("四关未全部掌握却已有结束时间");
+      return next;
+    }
+    var lastPersistedText = null;
+    function loadState() {
+      try {
+        var saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return freshState();
+        var recovered = validateSaved(JSON.parse(saved));
+        lastPersistedText = saved;
+        return recovered;
+      } catch (error) {
+        var blank = freshState();
+        blank.integrityIssue = "检测到无法恢复的本地记录：" + error.message + "。原记录未删除，已安全回到新训练。";
+        return blank;
+      }
+    }
+
+    var state = loadState();
+
+    function viewedStageIndex() {
+      return ui.mode === "practice" ? ui.practiceStage : state.currentStage;
+    }
+    function viewedTaskIndex() {
+      var stageIndex = viewedStageIndex();
+      if (ui.mode === "practice") {
+        var taskId = ui.practiceQueue[ui.practiceIndex];
+        for (var i = 0; i < STAGES[stageIndex].tasks.length; i += 1) if (STAGES[stageIndex].tasks[i].id === taskId) return i;
+        return 0;
+      }
+      return state.stages[stageIndex].currentTask;
+    }
+    function viewedTask() { return STAGES[viewedStageIndex()].tasks[viewedTaskIndex()]; }
+    function viewedAnswer() {
+      var stageIndex = viewedStageIndex();
+      var task = viewedTask();
+      if (ui.mode === "practice") return ui.practiceDone[task.id] ? { done: true } : { done: false };
+      return state.stages[stageIndex].answers[task.id];
+    }
+    function viewedWork() {
+      var stageIndex = viewedStageIndex();
+      var task = viewedTask();
+      if (ui.mode === "practice") {
+        if (!own(ui.practiceWorks, task.id)) ui.practiceWorks[task.id] = blankWork(stageIndex);
+        return ui.practiceWorks[task.id];
+      }
+      return state.stages[stageIndex].works[task.id];
+    }
+    function isReadOnly() {
+      if (ui.mode === "review") return true;
+      if (ui.mode === "practice") return !!ui.practiceDone[viewedTask().id];
+      if (ui.mode !== "train") return true;
+      return !!state.stages[state.currentStage].answers[viewedTask().id].done;
+    }
+    function displayWork() {
+      if (!isReadOnly()) return viewedWork();
+      if (ui.mode === "practice") return viewedWork();
+      var stageIndex = viewedStageIndex();
+      var task = viewedTask();
+      return state.stages[stageIndex].answers[task.id].snapshot;
+    }
+    function feedback(kind, title, content) {
+      var box = byId("feedback");
+      box.className = "feedback" + (kind ? " " + kind : "");
+      box.replaceChildren();
+      box.appendChild(node("strong", "", title));
+      if (Array.isArray(content)) {
+        var list = node("ul");
+        for (var i = 0; i < content.length; i += 1) list.appendChild(node("li", "", content[i]));
+        box.appendChild(list);
+      } else box.appendChild(node("span", "", content));
+    }
+    function toast(message) {
+      var box = byId("toast");
+      box.textContent = message;
+      box.hidden = false;
+      clearTimeout(ui.toastTimer);
+      ui.toastTimer = setTimeout(function () { box.hidden = true; }, 3000);
+    }
+    function setPetLine(line, mood) {
+      ui.petLine = line;
+      ui.petMood = mood || "curious";
+      renderPet();
+    }
+    function defaultPetLine() {
+      if (allMastered()) return "四枚能力徽章都亮起来了！你已经完成整套醇类证据链。";
+      var progress = firstUnmasteredStage();
+      if (stageFormalDone(progress) && state.stages[progress].wrongIds.length) return "正式工单已完成，还要把本关错题重新练对，下一关才会亮起。";
+      return "证据要一步一步核对。完整作答后再正式提交，不完整不会消耗尝试。";
+    }
+    function renderPet() {
+      if (!state.identityLocked) return;
+      var completed = doneCount();
+      var level = Math.min(4, Math.floor(completed / 5));
+      var ranks = ["羟基侦察芽","命名搭档","结构工程伙伴","异构体巡查员","醇类证据大师"];
+      byId("petPanel").setAttribute("data-level", String(level));
+      byId("petPanel").setAttribute("data-mood", ui.petMood);
+      byId("petRank").textContent = ranks[level];
+      byId("petSpeech").textContent = ui.petLine || defaultPetLine();
+      byId("petProgress").value = completed;
+      byId("petProgressText").textContent = completed + " / 20 份工单";
+    }
+    function renderHeader() {
+      var totals = derivedTotals();
+      byId("scoreTop").textContent = totals.score + " / " + GAME_MAX;
+      byId("xpTop").textContent = String(totals.xp);
+      byId("streakTop").textContent = String(totals.streak);
+      byId("badgeTop").textContent = totals.badges + " / 4";
+      byId("timeTop").textContent = formatDuration(visibleElapsed());
+      byId("soundButton").textContent = "语音与音效：" + (state.soundEnabled ? "开" : "关");
+      byId("soundButton").setAttribute("aria-pressed", String(state.soundEnabled));
+      byId("lockedClass").textContent = state.identity.className;
+      byId("lockedName").textContent = state.identity.name;
+      byId("lockedStudentId").textContent = "******" + state.identity.studentId.slice(-4);
+      byId("lockedSessionId").textContent = state.sessionId;
+      byId("integrityWarning").hidden = !state.integrityIssue;
+      if (state.integrityIssue) byId("integrityWarning").textContent = state.integrityIssue;
+    }
+    function renderStageMap() {
+      var host = byId("stageMap");
+      host.replaceChildren();
+      var progressStage = firstUnmasteredStage();
+      for (var i = 0; i < STAGES.length; i += 1) {
+        (function (stageIndex) {
+          var unlocked = stageIndex === 0 || stageIsMastered(stageIndex - 1);
+          var mastered = stageIsMastered(stageIndex);
+          var button = node("button", "stage-button", "");
+          button.type = "button";
+          if (!unlocked) button.className += " locked";
+          if (mastered) button.className += " complete";
+          if (viewedStageIndex() === stageIndex) button.className += " current";
+          button.disabled = !unlocked;
+          var stateLabel = mastered ? "已通关" : !unlocked ? "未解锁" : stageFormalDone(stageIndex) ? "待巩固" : stageIndex === progressStage ? "进行中" : "可复盘";
+          append(button,
+            node("span", "", "第" + (stageIndex + 1) + "关 · " + STAGES[stageIndex].title),
+            node("small", "", (stageDoneCount(stageIndex) * TASK_POINTS) + " / " + STAGE_MAX + "分" + (state.stages[stageIndex].wrongIds.length ? " · 待练" + state.stages[stageIndex].wrongIds.length : "")),
+            node("span", "stage-state", stateLabel)
+          );
+          button.addEventListener("click", function () {
+            if (!unlocked || ui.mode === "practice") return;
+            state.currentStage = stageIndex;
+            ui.petLine = "";
+            if (stageIsMastered(stageIndex)) ui.mode = allMastered() && stageIndex === STAGES.length - 1 ? "final" : "stageSummary";
+            else ui.mode = "train";
+            saveState();
+            render();
+          });
+          host.appendChild(button);
+        }(i));
+      }
+    }
+    function renderSidebar() {
+      var stageIndex = viewedStageIndex();
+      var stage = STAGES[stageIndex];
+      var record = state.stages[stageIndex];
+      byId("sideStageTitle").textContent = "第" + (stageIndex + 1) + "关 · " + stage.title;
+      var host = byId("taskList");
+      host.replaceChildren();
+      var firstIncomplete = firstIncompleteTask(stageIndex);
+      for (var i = 0; i < stage.tasks.length; i += 1) {
+        (function (taskIndex) {
+          var task = stage.tasks[taskIndex];
+          var answer = record.answers[task.id];
+          var enabled = ui.mode !== "practice" && (stageIsMastered(stageIndex) || taskIndex <= firstIncomplete);
+          var button = node("button", "task-button", (taskIndex + 1) + " · " + task.title);
+          button.type = "button";
+          if (answer.done) button.className += " done";
+          if (record.wrongIds.indexOf(task.id) >= 0) button.className += " wrong";
+          if (viewedTaskIndex() === taskIndex && (ui.mode === "train" || ui.mode === "review" || ui.mode === "practice")) button.className += " current";
+          button.disabled = !enabled;
+          button.addEventListener("click", function () {
+            if (!enabled) return;
+            record.currentTask = taskIndex;
+            ui.petLine = "";
+            ui.mode = stageIsMastered(stageIndex) ? "review" : "train";
+            saveState();
+            render();
+            byId("taskPanel").scrollIntoView({ block: "start", behavior: "smooth" });
+          });
+          var item = node("li");
+          item.appendChild(button);
+          host.appendChild(item);
+        }(i));
+      }
+      byId("wrongPill").textContent = "待练 " + record.wrongIds.length;
+      byId("practiceButton").disabled = !stageFormalDone(stageIndex) || !record.wrongIds.length || ui.mode === "practice";
+      byId("practiceButton").title = stageFormalDone(stageIndex) ? "" : "先完成本关五份正式工单";
+      renderPet();
+    }
+    function selectedChoice(label, selected, disabled) {
+      var button = node("button", "choice" + (selected ? " selected" : ""), label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(selected));
+      button.disabled = disabled;
+      return button;
+    }
+    function markChoiceGroup(container, value) {
+      var buttons = container.querySelectorAll("button[data-value]");
+      for (var i = 0; i < buttons.length; i += 1) {
+        var yes = buttons[i].getAttribute("data-value") === String(value);
+        buttons[i].classList.toggle("selected", yes);
+        buttons[i].setAttribute("aria-pressed", String(yes));
+      }
+    }
+    function makeSelect(caption, options, value, disabled, onChange) {
+      var label = node("label", "field", caption);
+      var select = node("select");
+      for (var i = 0; i < options.length; i += 1) {
+        var option = node("option", "", (i && options[0][0] === "" ? String.fromCharCode(64 + i) + ". " : "") + options[i][1]);
+        option.value = options[i][0];
+        select.appendChild(option);
+      }
+      select.value = value || "";
+      select.disabled = disabled;
+      if (onChange) select.addEventListener("change", function () { onChange(select.value); });
+      label.appendChild(select);
+      return label;
+    }
+
+    function renderNaming(root, task, work, readOnly) {
+      var display = readOnly ? displayWork() : work;
+      var chem = node("div", "chem-card");
+      try {
+        var parsed = new DOMParser().parseFromString(task.svg, "image/svg+xml").documentElement;
+        chem.appendChild(document.importNode ? document.importNode(parsed, true) : parsed);
+      } catch (error) {
+        chem.appendChild(node("div", "formula formula-large", task.formula));
+      }
+      chem.appendChild(node("div", "formula formula-large", task.formula));
+      root.appendChild(chem);
+      root.appendChild(node("p", "brief", "基本规则：选择含羟基碳的最长主链；编号时始终执行“羟基优先、位次最小”，再处理取代基。"));
+      var grid = node("div", "evidence-grid");
+      var configs = [
+        ["chain","① 含羟基碳的最长主链",OPTION_BANK.chain],
+        ["numbering","② 编号依据",OPTION_BANK.numbering],
+        ["oh","③ 羟基位次",OPTION_BANK.oh],
+        ["branch","④ 取代基",OPTION_BANK.branch]
+      ];
+      for (var i = 0; i < configs.length; i += 1) {
+        (function (config) {
+          var field = config[0];
+          var block = node("fieldset", "question-block");
+          block.setAttribute("data-issue", field);
+          block.appendChild(node("legend", "", config[1]));
+          var choices = node("div", "choice-grid");
+          var shuffled = stableShuffle(config[2], state.sessionId + "|" + task.id + "|" + field);
+          for (var j = 0; j < shuffled.length; j += 1) {
+            (function (option) {
+              var button = selectedChoice(String.fromCharCode(65 + j) + ". " + option.label, display.selections[field] === option.id, readOnly);
+              button.setAttribute("data-value", option.id);
+              if (readOnly && display.selections[field] === option.id && option.id === task.expected[field]) button.classList.add("correct-mark");
+              button.addEventListener("click", function () {
+                if (readOnly) return;
+                work.selections[field] = option.id;
+                markChoiceGroup(choices, option.id);
+                if (ui.mode !== "practice") saveState();
+                feedback("", "证据已记录", "继续完成其余证据与系统名称；普通选择不计正式尝试。");
+              });
+              choices.appendChild(button);
+            }(shuffled[j]));
+          }
+          block.appendChild(choices);
+          grid.appendChild(block);
+        }(configs[i]));
+      }
+      root.appendChild(grid);
+      var inputBlock = node("div", "input-block");
+      inputBlock.setAttribute("data-issue", "name");
+      var label = node("label", "", "⑤ 写出系统名称");
+      label.setAttribute("for", "namingInput");
+      var input = node("input", "text-input");
+      input.id = "namingInput";
+      input.type = "text";
+      input.maxLength = 40;
+      input.placeholder = "例如：2-丙醇";
+      input.value = display.name;
+      input.disabled = readOnly;
+      input.addEventListener("input", function () {
+        if (readOnly) return;
+        work.name = input.value.slice(0, 40);
+        if (ui.mode !== "practice") saveState();
+      });
+      append(inputBlock, label, input, node("p", "note", "支持全角数字、中文逗号和常见连接号的归一化；习惯名称可识别，但本关按系统名称判定。"));
+      root.appendChild(inputBlock);
+    }
+
+    function renderStructure(root, task, work, readOnly) {
+      var display = readOnly ? displayWork() : work;
+      var draft = display.draft;
+      root.appendChild(node("p", "brief", "从名称反推连接关系，再逐个碳补氢。结构简式按碳连接图判等，支持反向书写和等价括号写法。"));
+      var board = node("div", "factory-board");
+      board.appendChild(node("div", "step-title", ""));
+      board.lastChild.appendChild(node("span", "", "1"));
+      board.lastChild.appendChild(document.createTextNode("选择含羟基碳的最长主链"));
+      var chainChoices = node("div", "compact-choices");
+      chainChoices.setAttribute("data-issue", "主链");
+      [2,3].forEach(function (count) {
+        var button = selectedChoice(count + "个碳（" + (count === 2 ? "乙" : "丙") + "链）", draft.chain === count, readOnly);
+        button.setAttribute("data-value", count);
+        button.addEventListener("click", function () {
+          if (readOnly || draft.chain === count) return;
+          work.draft = { chain: count, oh: null, branches: filledArray(count, null), hydrogens: filledArray(count, null), formula: "" };
+          if (ui.mode !== "practice") saveState();
+          renderCurrentTask();
+        });
+        chainChoices.appendChild(button);
+      });
+      board.appendChild(chainChoices);
+      var dynamic = node("div");
+      board.appendChild(dynamic);
+      root.appendChild(board);
+
+      if (!draft.chain) {
+        dynamic.appendChild(node("p", "status-line", "先选择主链，工厂才会打开羟基、支链和补氢工位。"));
+        return;
+      }
+
+      var ohTitle = node("div", "step-title");
+      append(ohTitle, node("span", "", "2"), document.createTextNode("选择—OH连接的主链碳"));
+      dynamic.appendChild(ohTitle);
+      var ohChoices = node("div", "compact-choices");
+      ohChoices.setAttribute("data-issue", "羟基");
+      for (var oi = 1; oi <= draft.chain; oi += 1) {
+        (function (position) {
+          var button = selectedChoice("C" + position, draft.oh === position, readOnly);
+          button.setAttribute("data-value", position);
+          button.addEventListener("click", function () {
+            if (readOnly) return;
+            work.draft.oh = position;
+            markChoiceGroup(ohChoices, position);
+            updateMolecule();
+            if (ui.mode !== "practice") saveState();
+          });
+          ohChoices.appendChild(button);
+        }(oi));
+      }
+      dynamic.appendChild(ohChoices);
+
+      function rows(titleText, type, values, options) {
+        var title = node("div", "step-title");
+        append(title, node("span", "", type === "branch" ? "3" : "4"), document.createTextNode(titleText));
+        dynamic.appendChild(title);
+        var host = node("div");
+        host.setAttribute("data-issue", type === "branch" ? "甲基" : "碳四价");
+        for (var i = 0; i < draft.chain; i += 1) {
+          (function (index) {
+            var row = node("div", "edit-row");
+            row.appendChild(node("div", "row-label", "主链 C" + (index + 1)));
+            var choices = node("div", "compact-choices");
+            for (var j = 0; j < options.length; j += 1) {
+              (function (value) {
+                var label = type === "branch" ? value + "个—CH₃" : value + "个H";
+                var button = selectedChoice(label, values[index] === value, readOnly);
+                button.setAttribute("data-value", value);
+                button.addEventListener("click", function () {
+                  if (readOnly) return;
+                  work.draft[type === "branch" ? "branches" : "hydrogens"][index] = value;
+                  markChoiceGroup(choices, value);
+                  updateMolecule();
+                  if (ui.mode !== "practice") saveState();
+                });
+                choices.appendChild(button);
+              }(options[j]));
+            }
+            row.appendChild(choices);
+            host.appendChild(row);
+          }(i));
+        }
+        dynamic.appendChild(host);
+      }
+      rows("设置每个主链碳上的甲基支链", "branch", draft.branches, [0,1,2]);
+      rows("按碳四价补足每个主链碳上的H", "hydrogen", draft.hydrogens, [0,1,2,3,4]);
+
+      var moleculeTitle = node("div", "step-title");
+      append(moleculeTitle, node("span", "", "5"), document.createTextNode("核对模型并填写结构简式"));
+      dynamic.appendChild(moleculeTitle);
+      var atomBoard = node("div", "atom-board");
+      var formulaStatus = node("div", "status-line");
+      var valenceStatus = node("div", "status-line");
+      dynamic.appendChild(atomBoard);
+      dynamic.appendChild(formulaStatus);
+      dynamic.appendChild(valenceStatus);
+      var formulaLabel = node("label", "field", "结构简式");
+      formulaLabel.setAttribute("data-issue", "简式");
+      var formulaInput = node("input");
+      formulaInput.type = "text";
+      formulaInput.maxLength = 80;
+      formulaInput.placeholder = "例如：CH3CH(OH)CH3";
+      formulaInput.value = draft.formula;
+      formulaInput.disabled = readOnly;
+      formulaInput.addEventListener("input", function () {
+        if (readOnly) return;
+        work.draft.formula = formulaInput.value.slice(0, 80);
+        if (ui.mode !== "practice") saveState();
+      });
+      append(formulaLabel, formulaInput, node("small", "", "可从另一端书写；只有能表示连接关系的结构简式才可判定。"));
+      dynamic.appendChild(formulaLabel);
+
+      function updateMolecule() {
+        draft = readOnly ? displayWork().draft : work.draft;
+        atomBoard.replaceChildren();
+        var ready = draft.oh !== null;
+        var invalid = 0;
+        for (var i = 0; i < draft.chain; i += 1) {
+          if (i > 0) atomBoard.appendChild(node("span", "bond"));
+          var unit = node("div", "atom-unit");
+          var branchText = draft.branches[i] === null ? "甲基待定" : draft.branches[i] ? draft.branches[i] + " × —CH₃" : "无甲基支链";
+          unit.appendChild(node("div", "atom-branch", branchText));
+          var symbol = node("div", "atom-symbol", "C");
+          symbol.appendChild(node("small", "", i + 1));
+          unit.appendChild(symbol);
+          unit.appendChild(node("div", "atom-h", draft.hydrogens[i] === null ? "碳上H：?" : "碳上H：" + draft.hydrogens[i]));
+          unit.appendChild(node("div", "atom-oh", draft.oh === i + 1 ? "—OH" : " "));
+          if (draft.branches[i] === null || draft.hydrogens[i] === null) ready = false;
+          else if (draft.oh !== null) {
+            var total = ownBonds(draft, i) + draft.hydrogens[i];
+            if (total === 4) unit.classList.add("ok");
+            else { unit.classList.add("bad"); invalid += 1; }
+          }
+          atomBoard.appendChild(unit);
+        }
+        formulaStatus.textContent = ready ? "当前拼装分子式：" + molecularFormula(draft) : "分子式：待完成所有支链和碳上氢数";
+        valenceStatus.textContent = !ready ? "碳四价核对：待补齐" : invalid ? "碳四价核对：" + invalid + "个主链碳尚未满足四价" : "碳四价核对：" + draft.chain + "个主链碳均达到四价（仍需核对题名）";
+      }
+      updateMolecule();
+    }
+
+    function selectionChanged(work, key, value) {
+      work.selection[key] = value;
+      if (ui.mode !== "practice") saveState();
+      feedback("", "证据已记录", "继续完成本工单；普通选择和模拟运行不计正式尝试。");
+    }
+    function markIssueFields(errors) {
+      var host = byId("workspace");
+      var marked = host.querySelectorAll(".issue-field");
+      for (var m = 0; m < marked.length; m += 1) marked[m].classList.remove("issue-field");
+      var nodes = host.querySelectorAll("[data-issue]");
+      for (var e = 0; e < errors.length; e += 1) {
+        for (var i = 0; i < nodes.length; i += 1) {
+          if ((" " + nodes[i].getAttribute("data-issue") + " ").indexOf(" " + errors[e].tag + " ") >= 0) nodes[i].classList.add("issue-field");
+        }
+      }
+    }
+    function clearIssueUnderEvent(event) {
+      var item = event.target;
+      var host = byId("workspace");
+      while (item && item !== host) {
+        if (item.classList && item.classList.contains("issue-field")) {
+          item.classList.remove("issue-field");
+          break;
+        }
+        item = item.parentNode;
+      }
+    }
+    function renderIsomer(root, task, work, readOnly) {
+      var display = readOnly ? displayWork() : work;
+      if (task.id === "branched" && !readOnly) work.draft.skeleton = "branch";
+      root.appendChild(node("p", "brief", task.id === "identify" ? "先看官能团，再比较—OH所连碳的位置；分子式相同不等于同一种物质。" : task.id === "duplicates" ? "对照已有四种醇，排除反向书写和同分子式的醚。" : "选择碳骨架与羟基位置，自动配氢后亲自命名" + (task.id === "challenge" ? "并填写结构简式。" : "。")));
+      if (task.id === "identify") {
+        var cards = [
+          ["p1","CH₃—CH₂—CH₂—OH","1-丙醇"],
+          ["ether","CH₃—O—CH₂—CH₃","甲氧基乙烷"],
+          ["p2","CH₃—CH(OH)—CH₃","2-丙醇"]
+        ];
+        var cardGrid = node("div", "card-grid");
+        cardGrid.setAttribute("data-issue", "官能团");
+        for (var i = 0; i < cards.length; i += 1) {
+          (function (card) {
+            var item = node("div", "card");
+            append(item, node("b", "formula", card[1]), node("span", "muted", card[2]));
+            item.appendChild(makeSelect("判断官能团", [["","请选择"],["alcohol","醇：有—OH"],["ether","醚：C—O—C"]], display.selection[card[0]], readOnly, function (value) { selectionChanged(work, card[0], value); }));
+            cardGrid.appendChild(item);
+          }(cards[i]));
+        }
+        root.appendChild(cardGrid);
+        var reasonChoice = makeSelect("两种醇为什么互为同分异构体？", [["","请选择"],["connection","分子式相同，—OH所连的碳不同"],["same","只是方向不同的同一种物质"],["formula","分子式不同但都含—OH"]], display.selection.reason, readOnly, function (value) { selectionChanged(work, "reason", value); });
+        reasonChoice.setAttribute("data-issue", "关系");
+        root.appendChild(reasonChoice);
+        return;
+      }
+      if (task.id === "duplicates") {
+        var duplicateGrid = node("div", "card-grid");
+        duplicateGrid.setAttribute("data-issue", "去重");
+        for (var d = 0; d < DUPLICATES.length; d += 1) {
+          (function (card) {
+            var item = node("div", "card");
+            item.appendChild(node("b", "formula", card.formula));
+            item.appendChild(makeSelect("判断这张图纸", [["","请选择"],["duplicate","已有醇的另一种写法"],["new","全新的一种醇"],["ether","同分子式的醚"]], display.selection[card.id], readOnly, function (value) { selectionChanged(work, card.id, value); }));
+            duplicateGrid.appendChild(item);
+          }(DUPLICATES[d]));
+        }
+        root.appendChild(duplicateGrid);
+        var countChoice = makeSelect("四个碳、分子式C₄H₁₀O的醇共有几种？", [["","请选择"],["3","3种"],["4","4种"],["5","5种"],["7","7种（把醚也算入）"]], display.selection.count, readOnly, function (value) { selectionChanged(work, "count", value); });
+        countChoice.setAttribute("data-issue", "计数");
+        root.appendChild(countChoice);
+        return;
+      }
+
+      var builder = node("div", "builder");
+      builder.setAttribute("data-issue", "命名 结构简式");
+      builder.appendChild(node("h3", "", task.id === "challenge" ? "独立建模台：制作四张不同图纸" : "碳骨架与羟基工位"));
+      var controls = node("div", "builder-grid");
+      var skeletonLabel = node("label", "field", "选择碳骨架");
+      var skeletonSelect = node("select");
+      [["straight","四碳直链"],["branch","三碳主链 + 2号甲基"]].forEach(function (entry) {
+        var option = node("option", "", entry[1]);
+        option.value = entry[0];
+        skeletonSelect.appendChild(option);
+      });
+      skeletonSelect.value = task.id === "straight" ? "straight" : task.id === "branched" ? "branch" : display.draft.skeleton;
+      skeletonSelect.disabled = readOnly || task.id !== "challenge";
+      skeletonLabel.appendChild(skeletonSelect);
+      var positionLabel = node("label", "field", "选择羟基连接的碳（从左端起）");
+      var positionSelect = node("select");
+      positionSelect.disabled = readOnly;
+      positionLabel.appendChild(positionSelect);
+      append(controls, skeletonLabel, positionLabel);
+      builder.appendChild(controls);
+      var preview = node("div", "molecule-preview");
+      builder.appendChild(preview);
+      var nameLabel = node("label", "field", "给刚造出的结构写系统名称");
+      var nameInput = node("input");
+      nameInput.type = "text";
+      nameInput.maxLength = 80;
+      nameInput.placeholder = "例如：1-丁醇";
+      nameInput.value = display.draft.name;
+      nameInput.disabled = readOnly;
+      nameLabel.appendChild(nameInput);
+      builder.appendChild(nameLabel);
+      var formulaInput = null;
+      if (task.id === "challenge") {
+        var formulaLabel = node("label", "field", "自己写结构简式");
+        formulaInput = node("input");
+        formulaInput.type = "text";
+        formulaInput.maxLength = 90;
+        formulaInput.placeholder = "例如：CH3CH2CH2CH2OH";
+        formulaInput.value = display.draft.formula;
+        formulaInput.disabled = readOnly;
+        append(formulaLabel, formulaInput, node("small", "", "可反向书写；仅写C4H10O不能表示连接方式。"));
+        builder.appendChild(formulaLabel);
+      }
+      var addButton = node("button", "secondary", "加入图纸架");
+      addButton.type = "button";
+      addButton.disabled = readOnly;
+      builder.appendChild(addButton);
+      root.appendChild(builder);
+      var rack = node("div", "rack");
+      rack.setAttribute("data-issue", "数量 重复 覆盖 越界");
+      root.appendChild(rack);
+
+      function activeSkeleton() {
+        return task.id === "straight" ? "straight" : task.id === "branched" ? "branch" : skeletonSelect.value;
+      }
+      function renderPositionOptions() {
+        positionSelect.replaceChildren();
+        var limit = activeSkeleton() === "straight" ? 4 : 3;
+        var selected = display.draft.position;
+        if (Number(selected) > limit) selected = "1";
+        for (var i = 1; i <= limit; i += 1) {
+          var option = node("option", "", i + "号碳");
+          option.value = String(i);
+          positionSelect.appendChild(option);
+        }
+        positionSelect.value = selected;
+        if (!readOnly) work.draft.position = selected;
+      }
+      function renderPreview() {
+        var model = isomerIdFor(activeSkeleton(), positionSelect.value);
+        var info = ISOMERS[model];
+        preview.replaceChildren();
+        append(preview,
+          node("strong", "formula", task.id === "challenge" && !readOnly ? "请根据连接位置写出结构简式" : info.formula),
+          node("span", "muted", "计数：C₄H₁₀O · " + (activeSkeleton() === "straight" ? "直链" : "支链") + " · 从左端起第" + positionSelect.value + "个碳接—OH")
+        );
+      }
+      function renderRack() {
+        rack.replaceChildren();
+        var pieces = readOnly ? display.pieces : work.pieces;
+        for (var i = 0; i < pieces.length; i += 1) {
+          (function (index) {
+            var piece = pieces[index];
+            var info = ISOMERS[piece.id];
+            var card = node("div", "card");
+            append(card, node("b", "", "图纸 " + (index + 1)), node("div", "formula", info.formula), node("div", "", info.name));
+            if (task.id === "challenge") card.appendChild(node("small", "muted", "手写：" + piece.formula));
+            if (!readOnly) {
+              var remove = node("button", "mini-button", "移除");
+              remove.type = "button";
+              remove.addEventListener("click", function () {
+                work.pieces.splice(index, 1);
+                saveState();
+                renderRack();
+                feedback("", "图纸已移除", "改变书写方向不能生成新异构体；继续覆盖不等价的连接位置。");
+              });
+              card.appendChild(remove);
+            }
+            rack.appendChild(card);
+          }(i));
+        }
+        if (!pieces.length) rack.appendChild(node("p", "muted", "图纸架为空。选择连接方式、命名后加入。"));
+      }
+
+      skeletonSelect.addEventListener("change", function () {
+        if (readOnly) return;
+        work.draft.skeleton = skeletonSelect.value;
+        work.draft.position = "1";
+        renderPositionOptions();
+        renderPreview();
+        saveState();
+      });
+      positionSelect.addEventListener("change", function () {
+        if (readOnly) return;
+        work.draft.position = positionSelect.value;
+        renderPreview();
+        saveState();
+      });
+      nameInput.addEventListener("input", function () {
+        if (readOnly) return;
+        work.draft.name = nameInput.value.slice(0, 80);
+        saveState();
+      });
+      if (formulaInput) formulaInput.addEventListener("input", function () {
+        if (readOnly) return;
+        work.draft.formula = formulaInput.value.slice(0, 90);
+        saveState();
+      });
+      addButton.addEventListener("click", function () {
+        if (readOnly) return;
+        var model = isomerIdFor(activeSkeleton(), positionSelect.value);
+        var maxPieces = task.id === "challenge" ? 4 : 2;
+        for (var i = 0; i < work.pieces.length; i += 1) {
+          if (work.pieces[i].id === model) {
+            feedback("error", "检测到重复图纸", ISOMERS[model].name + "已在图纸架中。反向编号或对称位置不能生成新异构体。");
+            return;
+          }
+        }
+        if (!nameInput.value.trim()) {
+          feedback("hint", "还缺系统名称", "先给刚造出的结构命名；这一步不计正式尝试。");
+          return;
+        }
+        if (!isomerNameAccepted(model, nameInput.value)) {
+          feedback("error", "命名需要复核", ISOMERS[model].formula + "：核对主链、羟基和甲基的位置。此处属于建模检查，不计正式尝试。");
+          return;
+        }
+        if (task.id === "challenge" && !isomerFormulaAccepted(model, formulaInput.value)) {
+          feedback("error", "结构简式需要复核", "手写简式必须与图纸连接方式一致，不能只写分子式。此处不计正式尝试。");
+          return;
+        }
+        if (work.pieces.length >= maxPieces) {
+          feedback("hint", "图纸架已满", "先移除一张图纸再加入。");
+          return;
+        }
+        work.pieces.push({ id: model, name: ISOMERS[model].name, formula: task.id === "challenge" ? formulaInput.value.trim() : "" });
+        work.draft.name = "";
+        work.draft.formula = "";
+        nameInput.value = "";
+        if (formulaInput) formulaInput.value = "";
+        saveState();
+        renderRack();
+        feedback("success", "已加入一份不同结构", ISOMERS[model].formula + " · " + ISOMERS[model].why + " 继续检查是否覆盖完整。");
+      });
+      renderPositionOptions();
+      renderPreview();
+      renderRack();
+      if (task.id === "challenge") {
+        var challengeReason = makeSelect("四种醇的关系", [["","请选择"],["connection","分子式相同，原子连接方式不同"],["duplicate","只是方向不同的同一种物质"],["different","分子式不同"]], display.selection.reason, readOnly, function (value) { selectionChanged(work, "reason", value); });
+        challengeReason.setAttribute("data-issue", "关系");
+        root.appendChild(challengeReason);
+      }
+    }
+
+    function renderLabObservations(host, task, display) {
+      host.replaceChildren();
+      if (!display.runs.length) {
+        host.appendChild(node("p", "muted", "尚无检测记录。先选择检测卡，再运行模拟。"));
+        return;
+      }
+      for (var i = 0; i < display.runs.length; i += 1) {
+        var testId = display.runs[i];
+        var results = simulateLab(task.id, testId);
+        var box = node("div", "observation");
+        box.appendChild(node("h4", "", TESTS[testId]));
+        for (var j = 0; j < results.length; j += 1) {
+          var sample = results[j].bottle;
+          var sampleLabel = own(LAB_NAMES, sample) ? sample + "（" + LAB_NAMES[sample] + "，" + LAB_FORMULAS[sample] + "）" : sample;
+          box.appendChild(node("p", "", sampleLabel + "：" + results[j].observation));
+        }
+        host.appendChild(box);
+      }
+    }
+    function renderLab(root, task, work, readOnly) {
+      var display = readOnly ? displayWork() : work;
+      root.appendChild(node("p", "brief", "桌面教学模拟：只读取预设观察并推断，不进行真实化学实验。阴性与阳性都必须结合本题候选范围解释。"));
+      var bench = node("div", "lab-bench");
+      var testGrid = node("div", "test-grid");
+      var testIds = Object.keys(LAB_MODEL[task.id]);
+      testIds = stableShuffle(testIds, state.sessionId + "|" + task.id + "|tests");
+      for (var i = 0; i < testIds.length; i += 1) {
+        (function (testId) {
+          var button = node("button", "test-card" + (display.chosenTest === testId ? " selected" : ""), TESTS[testId]);
+          button.type = "button";
+          button.setAttribute("data-test", testId);
+          button.setAttribute("aria-pressed", String(display.chosenTest === testId));
+          button.disabled = readOnly;
+          button.appendChild(node("small", "", task.required.indexOf(testId) >= 0 ? "本工单需要的证据之一" : "可探索的对照检测"));
+          button.addEventListener("click", function () {
+            if (readOnly) return;
+            work.chosenTest = testId;
+            var buttons = testGrid.querySelectorAll("button[data-test]");
+            for (var b = 0; b < buttons.length; b += 1) {
+              var yes = buttons[b].getAttribute("data-test") === testId;
+              buttons[b].classList.toggle("selected", yes);
+              buttons[b].setAttribute("aria-pressed", String(yes));
+            }
+            saveState();
+            feedback("", "已选择检测", TESTS[testId] + "。点击“运行所选模拟”读取观察；模拟不计正式尝试。");
+          });
+          testGrid.appendChild(button);
+        }(testIds[i]));
+      }
+      bench.appendChild(testGrid);
+      var runButton = node("button", "secondary", "运行所选模拟");
+      runButton.type = "button";
+      runButton.disabled = readOnly;
+      bench.appendChild(runButton);
+      var observations = node("div", "observations");
+      bench.appendChild(observations);
+      renderLabObservations(observations, task, display);
+      root.appendChild(bench);
+      runButton.addEventListener("click", function () {
+        if (readOnly) return;
+        if (!work.chosenTest) {
+          feedback("hint", "尚未选择检测", "先选择一张检测卡；本次不计正式尝试。");
+          return;
+        }
+        if (!simulateLab(task.id, work.chosenTest)) {
+          feedback("error", "该检测不适用于本工单", "请选择本工单桌面上可运行的检测。");
+          return;
+        }
+        if (work.runs.indexOf(work.chosenTest) < 0) work.runs.push(work.chosenTest);
+        saveState();
+        renderLabObservations(observations, task, work);
+        feedback("", "模拟观察已记录", "阅读现象后完成下方结论；可以继续运行其他检测作对照。");
+      });
+      var conclusion = node("div", "conclusion-grid");
+      var configs = LAB_CHOICES[task.id];
+      for (var c = 0; c < configs.length; c += 1) {
+        (function (config) {
+          var choice = makeSelect(config.label, config.options, display.selection[config.key], readOnly, function (value) { selectionChanged(work, config.key, value); });
+          choice.setAttribute("data-issue", config.key);
+          conclusion.appendChild(choice);
+        }(configs[c]));
+      }
+      root.appendChild(conclusion);
+    }
+
+    function renderCurrentTask() {
+      var stageIndex = viewedStageIndex();
+      var taskIndex = viewedTaskIndex();
+      var stage = STAGES[stageIndex];
+      var task = stage.tasks[taskIndex];
+      var work = viewedWork();
+      var readOnly = isReadOnly();
+      byId("taskKicker").textContent = ui.mode === "practice" ? "第" + (stageIndex + 1) + "关错题再练 · " + (ui.practiceIndex + 1) + "/" + ui.practiceQueue.length : ui.mode === "review" ? "第" + (stageIndex + 1) + "关只读复盘 · 工单" + (taskIndex + 1) : "第" + (stageIndex + 1) + "关 · 工单" + (taskIndex + 1) + "/5 · " + stage.title;
+      byId("taskTitle").textContent = task.title;
+      byId("taskLead").textContent = task.lead + (ui.mode === "train" && stageFormalDone(stageIndex) && state.stages[stageIndex].wrongIds.length ? " 五份正式工单已完成；还需巩固" + state.stages[stageIndex].wrongIds.length + "份错题，才能解锁下一关。" : "");
+      var root = byId("workspace");
+      root.replaceChildren();
+      if (stageIndex === 0) renderNaming(root, task, work, readOnly);
+      else if (stageIndex === 1) renderStructure(root, task, work, readOnly);
+      else if (stageIndex === 2) renderIsomer(root, task, work, readOnly);
+      else renderLab(root, task, work, readOnly);
+
+      byId("hintButton").hidden = readOnly;
+      byId("submitButton").hidden = readOnly;
+      byId("practiceQuickButton").hidden = ui.mode !== "train" || !stageFormalDone(stageIndex) || !state.stages[stageIndex].wrongIds.length;
+      byId("nextButton").hidden = true;
+      byId("backSummaryButton").hidden = true;
+      if (readOnly) {
+        if (ui.mode === "practice") {
+          byId("nextButton").hidden = false;
+          byId("nextButton").textContent = ui.practiceIndex === ui.practiceQueue.length - 1 ? "结束错题再练" : "再练下一份";
+          feedback("success", "错题证据链已重建", "这份错题已重新掌握，正式成绩和尝试次数保持不变。");
+        } else {
+          var answer = state.stages[stageIndex].answers[task.id];
+          byId("nextButton").hidden = false;
+          if (ui.mode === "review") {
+            byId("nextButton").textContent = taskIndex === stage.tasks.length - 1 ? "返回本关通关页" : "复盘下一份";
+            byId("backSummaryButton").hidden = false;
+          } else if (taskIndex < stage.tasks.length - 1) byId("nextButton").textContent = "下一份工单";
+          else if (stageIsMastered(stageIndex)) byId("nextButton").textContent = "查看本关通关页";
+          else byId("nextButton").textContent = "进入错题再练（" + state.stages[stageIndex].wrongIds.length + "）";
+          feedback("success", "已冻结的正确证据", summaryFor(stageIndex, taskIndex, answer.snapshot));
+        }
+      } else {
+        var prompt = stageIndex === 0 ? "选择四项证据并填写系统名称；输入完整后再正式提交。" : stageIndex === 1 ? "完成主链、羟基、支链、补氢和结构简式；完整提交才计一次尝试。" : stageIndex === 2 ? "完成判断或把规定数量的不同图纸放满，再正式提交。" : "运行必需模拟、读完观察并填完结论，再正式提交。";
+        feedback("", ui.mode === "practice" ? "错题再练" : "等待证据", prompt);
+      }
+    }
+
+    function renderStageSummary() {
+      var stageIndex = state.currentStage;
+      var stage = STAGES[stageIndex];
+      byId("stageSummaryKicker").textContent = "STAGE 0" + (stageIndex + 1) + " COMPLETE · " + stage.badge;
+      byId("stageSummaryTitle").textContent = stage.icon + " " + stage.title + " · 本关通关";
+      byId("stageSummaryScore").textContent = STAGE_MAX + " / " + STAGE_MAX;
+      byId("stageSummaryText").textContent = "你已完成“" + stage.goal + "”的五份工单，并把本关错题全部重新练对，获得“" + stage.badge + "”徽章。";
+      byId("stageAttempts").textContent = String(stageAttempts(stageIndex));
+      byId("stageXp").textContent = String(stageXp(stageIndex));
+      byId("stagePractice").textContent = "已清零";
+      byId("stageCompleted").textContent = state.stages[stageIndex].masteredDisplay;
+      var progress = firstUnmasteredStage();
+      if (progress < STAGES.length) {
+        byId("continueStageButton").hidden = false;
+        byId("continueStageButton").textContent = progress === stageIndex + 1 ? "进入第" + (progress + 1) + "关 · " + STAGES[progress].title : "回到第" + (progress + 1) + "关当前进度";
+      } else {
+        byId("continueStageButton").hidden = false;
+        byId("continueStageButton").textContent = "返回四关通关页";
+      }
+    }
+    function renderFinalSummary() {
+      var totals = derivedTotals();
+      byId("finalAttempts").textContent = String(totals.attempts);
+      byId("finalXp").textContent = String(totals.xp);
+      byId("finalStreak").textContent = String(totals.best);
+      byId("finalTime").textContent = formatDuration(state.activeElapsedMs);
+      var badges = byId("finalBadges");
+      badges.replaceChildren();
+      for (var i = 0; i < STAGES.length; i += 1) {
+        var card = node("div", "badge-card");
+        append(card, node("div", "badge-icon", STAGES[i].icon), node("b", "", STAGES[i].badge), node("small", "muted", STAGES[i].title + " · 25/25"));
+        badges.appendChild(card);
+      }
+    }
+    function reportMetaItem(label, value) {
+      var item = node("div");
+      append(item, node("span", "", label), node("b", "", value));
+      return item;
+    }
+    function renderReport() {
+      var totals = derivedTotals();
+      byId("reportConclusion").textContent = "结论：已完成四关20份工单，掌握醇类系统命名、结构简式、C₄H₁₀O醇的同分异构体去重，以及在限定候选范围内组织鉴别证据。";
+      var meta = byId("reportMeta");
+      meta.replaceChildren();
+      append(meta,
+        reportMetaItem("班级", state.identity.className),
+        reportMetaItem("姓名", state.identity.name),
+        reportMetaItem("学号", state.identity.studentId),
+        reportMetaItem("训练编号", state.sessionId),
+        reportMetaItem("开始时间", state.startedDisplay),
+        reportMetaItem("结束时间", state.endedDisplay),
+        reportMetaItem("活动总用时", formatDuration(state.activeElapsedMs)),
+        reportMetaItem("总成绩", totals.score + "/" + GAME_MAX + " · " + totals.xp + " XP · 4枚徽章")
+      );
+      var stageRows = byId("stageReportRows");
+      stageRows.replaceChildren();
+      for (var s = 0; s < STAGES.length; s += 1) {
+        var stageRow = node("tr");
+        var corrected = 0;
+        for (var c = 0; c < STAGES[s].tasks.length; c += 1) {
+          if (state.stages[s].answers[STAGES[s].tasks[c].id].errorTags.length) corrected += 1;
+        }
+        var stageValues = [
+          "第" + (s + 1) + "关 · " + STAGES[s].title,
+          STAGE_MAX + " / " + STAGE_MAX,
+          String(stageAttempts(s)),
+          corrected + "题已清",
+          state.stages[s].masteredDisplay,
+          STAGE_OUTPUTS[s],
+          "5次任务奖励 · " + stageXp(s) + " XP · " + STAGES[s].badge
+        ];
+        for (var sv = 0; sv < stageValues.length; sv += 1) stageRow.appendChild(node("td", "", stageValues[sv]));
+        stageRows.appendChild(stageRow);
+      }
+      var taskRows = byId("taskReportRows");
+      taskRows.replaceChildren();
+      for (var stageIndex = 0; stageIndex < STAGES.length; stageIndex += 1) {
+        for (var taskIndex = 0; taskIndex < STAGES[stageIndex].tasks.length; taskIndex += 1) {
+          var task = STAGES[stageIndex].tasks[taskIndex];
+          var answer = state.stages[stageIndex].answers[task.id];
+          var row = node("tr");
+          var values = [
+            (stageIndex + 1) + "-" + (taskIndex + 1) + " " + STAGES[stageIndex].title + " / " + task.title,
+            String(answer.attempts),
+            TASK_POINTS + " / " + TASK_POINTS,
+            answer.hintUsed ? "是" : "否",
+            summaryFor(stageIndex, taskIndex, answer.snapshot),
+            answer.completedDisplay
+          ];
+          for (var v = 0; v < values.length; v += 1) row.appendChild(node("td", "", values[v]));
+          taskRows.appendChild(row);
+        }
+      }
+    }
+
+    function render() {
+      if (!state.identityLocked) {
+        byId("gate").hidden = false;
+        byId("game").hidden = true;
+        if (state.integrityIssue) {
+          byId("gateError").hidden = false;
+          byId("gateError").textContent = state.integrityIssue;
+        }
+        return;
+      }
+      byId("gate").hidden = true;
+      byId("game").hidden = false;
+      if ((ui.mode === "final" || ui.mode === "report") && !allMastered()) ui.mode = "train";
+      if (ui.mode === "stageSummary" && !stageIsMastered(state.currentStage)) ui.mode = "train";
+      renderHeader();
+      renderStageMap();
+      renderSidebar();
+      var taskMode = ui.mode === "train" || ui.mode === "review" || ui.mode === "practice";
+      byId("taskPanel").hidden = !taskMode;
+      byId("stageSummary").hidden = ui.mode !== "stageSummary";
+      byId("finalSummary").hidden = ui.mode !== "final";
+      byId("report").hidden = ui.mode !== "report";
+      if (taskMode) renderCurrentTask();
+      else if (ui.mode === "stageSummary") renderStageSummary();
+      else if (ui.mode === "final") renderFinalSummary();
+      else if (ui.mode === "report") renderReport();
+    }
+
+    function audioContext() {
+      if (!state.soundEnabled) return null;
+      try {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!ui.audioContext) ui.audioContext = new AudioCtor();
+        if (ui.audioContext.state === "suspended") ui.audioContext.resume();
+        return ui.audioContext;
+      } catch (error) {
+        return null;
+      }
+    }
+    function playNotes(kind) {
+      if (!state.soundEnabled) return;
+      var context = audioContext();
+      if (!context) return;
+      var notes = kind === "wrong" ? [[230,0,.08],[185,.09,.08]] : kind === "finish" ? [[392,0,.16],[523,.13,.18],[659,.28,.20],[784,.46,.30],[1047,.67,.46]] : [[523,0,.12],[659,.12,.14],[784,.26,.18]];
+      var volume = kind === "wrong" ? .065 : kind === "finish" ? .15 : .12;
+      try {
+        for (var i = 0; i < notes.length; i += 1) {
+          var oscillator = context.createOscillator();
+          var gain = context.createGain();
+          var start = context.currentTime + notes[i][1];
+          oscillator.type = kind === "finish" ? "triangle" : "sine";
+          oscillator.frequency.value = notes[i][0];
+          gain.gain.setValueAtTime(.0001, start);
+          gain.gain.exponentialRampToValueAtTime(volume, start + .018);
+          gain.gain.exponentialRampToValueAtTime(.0001, start + notes[i][2]);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
+          oscillator.start(start);
+          oscillator.stop(start + notes[i][2] + .03);
+        }
+      } catch (error) {
+        /* 声音失败不影响通关 */
+      }
+    }
+    function speakReward(text) {
+      if (!state.soundEnabled || !("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return;
+      try {
+        window.speechSynthesis.cancel();
+        var utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-CN";
+        utterance.rate = .96;
+        utterance.pitch = 1.08;
+        utterance.volume = 1;
+        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        /* 语音不可用时安静降级 */
+      }
+    }
+    function jumpPet() {
+      var pet = byId("petPanel");
+      pet.classList.remove("jump");
+      void pet.offsetWidth;
+      pet.classList.add("jump");
+      clearTimeout(ui.petTimer);
+      ui.petTimer = setTimeout(function () { pet.classList.remove("jump"); }, 950);
+    }
+    function rewardTask(finalTask) {
+      var line = finalTask ? "太棒了，你终于通关了" : "太棒了，请继续努力";
+      setPetLine(line, "happy");
+      jumpPet();
+      playNotes(finalTask ? "finish" : "ok");
+      speakReward(line);
+      if (finalTask) showScoreCelebration();
+    }
+    function clearScoreTimers() {
+      for (var i = 0; i < ui.scoreTimers.length; i += 1) clearTimeout(ui.scoreTimers[i]);
+      ui.scoreTimers = [];
+    }
+    function hideScoreCelebration() {
+      clearScoreTimers();
+      byId("scoreCelebration").hidden = true;
+      byId("scoreOrb").classList.remove("fly");
+      byId("scoreOrb").style.removeProperty("--fly-x");
+      byId("scoreOrb").style.removeProperty("--fly-y");
+    }
+    function showScoreCelebration() {
+      hideScoreCelebration();
+      var overlay = byId("scoreCelebration");
+      var orb = byId("scoreOrb");
+      overlay.hidden = false;
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        ui.scoreTimers.push(setTimeout(hideScoreCelebration, 1800));
+        return;
+      }
+      ui.scoreTimers.push(setTimeout(function () {
+        var scoreBox = byId("scoreTop").getBoundingClientRect();
+        var orbBox = orb.getBoundingClientRect();
+        var x = scoreBox.left + scoreBox.width / 2 - (orbBox.left + orbBox.width / 2);
+        var y = scoreBox.top + scoreBox.height / 2 - (orbBox.top + orbBox.height / 2);
+        orb.style.setProperty("--fly-x", x + "px");
+        orb.style.setProperty("--fly-y", y + "px");
+        orb.classList.add("fly");
+      }, 1750));
+      ui.scoreTimers.push(setTimeout(hideScoreCelebration, 2850));
+    }
+
+    function sealStage(stageIndex, when) {
+      var record = state.stages[stageIndex];
+      if (record.masteredAt || !stageIsMastered(stageIndex)) return false;
+      record.masteredAt = when.toISOString();
+      record.masteredDisplay = localDisplay(when);
+      if (stageIndex === STAGES.length - 1 && allMastered()) {
+        state.endedAt = record.masteredAt;
+        state.endedDisplay = record.masteredDisplay;
+      }
+      return true;
+    }
+    function addErrorTags(answer, errors) {
+      for (var i = 0; i < errors.length; i += 1) if (answer.errorTags.indexOf(errors[i].tag) < 0) answer.errorTags.push(errors[i].tag);
+    }
+    function submitCurrent() {
+      if (isReadOnly() || (ui.mode !== "train" && ui.mode !== "practice")) return;
+      var stageIndex = viewedStageIndex();
+      var taskIndex = viewedTaskIndex();
+      var task = viewedTask();
+      if (ui.mode === "train" && (stageIndex !== firstUnmasteredStage() || taskIndex !== firstIncompleteTask(stageIndex) || (stageIndex > 0 && !stageIsMastered(stageIndex - 1)))) return;
+      if (ui.mode === "practice" && (!stageFormalDone(stageIndex) || state.stages[stageIndex].wrongIds.indexOf(task.id) < 0)) return;
+      var work = viewedWork();
+      var result = evaluateWork(stageIndex, taskIndex, work);
+      if (result.missing.length) {
+        feedback("hint", "作答尚未完整，本次不计尝试", result.missing);
+        setPetLine("还差一点点。先把空着的证据补齐，这次不会计入正式尝试。", "thinking");
+        return;
+      }
+
+      if (ui.mode === "practice") {
+        if (result.errors.length) {
+          var practiceMessages = [];
+          for (var pe = 0; pe < result.errors.length; pe += 1) practiceMessages.push(result.errors[pe].message);
+          feedback("error", "错题再练仍有证据冲突", practiceMessages);
+          markIssueFields(result.errors);
+          setPetLine("这条证据还需要再看一次。慢慢核对，不影响正式成绩。", "thinking");
+          playNotes("wrong");
+          return;
+        }
+        ui.practiceDone[task.id] = true;
+        var wrongIds = state.stages[stageIndex].wrongIds;
+        var retained = [];
+        for (var wi = 0; wi < wrongIds.length; wi += 1) if (wrongIds[wi] !== task.id) retained.push(wrongIds[wi]);
+        state.stages[stageIndex].wrongIds = retained;
+        var practiceWhen = new Date();
+        var justMastered = sealStage(stageIndex, practiceWhen);
+        var finalMastery = justMastered && allMastered();
+        if (finalMastery) {
+          endActiveSegment(true);
+          state.endedAt = state.stages[stageIndex].masteredAt;
+          state.endedDisplay = state.stages[stageIndex].masteredDisplay;
+          ui.mode = "final";
+        } else if (justMastered && ui.practiceIndex === ui.practiceQueue.length - 1) {
+          state.currentStage = stageIndex;
+          ui.mode = "stageSummary";
+        }
+        saveState();
+        render();
+        rewardTask(finalMastery);
+        toast(finalMastery ? "四关错题全部掌握 · 总分100分" : justMastered ? "本关错题全部掌握 · 解锁下一关" : "错题已掌握 · 正式成绩不变");
+        return;
+      }
+
+      var record = state.stages[stageIndex];
+      var answer = record.answers[task.id];
+      answer.attempts += 1;
+      if (result.errors.length) {
+        addErrorTags(answer, result.errors);
+        if (record.wrongIds.indexOf(task.id) < 0) record.wrongIds.push(task.id);
+        saveState();
+        renderHeader();
+        renderStageMap();
+        renderSidebar();
+        var messages = [];
+        for (var e = 0; e < result.errors.length; e += 1) messages.push(result.errors[e].message);
+        feedback("error", "证据冲突 · 第" + answer.attempts + "次正式提交", messages);
+        markIssueFields(result.errors);
+        setPetLine("我发现证据之间还没对上。按反馈逐项复核，再提交一次。", "thinking");
+        playNotes("wrong");
+        return;
+      }
+
+      var when = new Date();
+      answer.done = true;
+      answer.snapshot = deepCopy(work);
+      answer.completedAt = when.toISOString();
+      answer.completedDisplay = localDisplay(when);
+      var firstTry = answer.attempts === 1 && !answer.hintUsed;
+      var masteredNow = sealStage(stageIndex, when);
+      var finalNow = masteredNow && allMastered();
+      if (finalNow) {
+        endActiveSegment(true);
+        state.endedAt = state.stages[stageIndex].masteredAt;
+        state.endedDisplay = state.stages[stageIndex].masteredDisplay;
+        ui.mode = "final";
+      } else if (masteredNow) {
+        ui.mode = "stageSummary";
+      }
+      saveState();
+      render();
+      rewardTask(finalNow);
+      toast((firstTry ? "首次完整通过" : "修正成功") + " · +" + TASK_POINTS + "分 · +" + (firstTry ? 30 : 20) + " XP" + (masteredNow && !finalNow ? " · 获得" + STAGES[stageIndex].badge + "徽章" : ""));
+    }
+    function showHint() {
+      if (isReadOnly() || (ui.mode !== "train" && ui.mode !== "practice")) return;
+      var stageIndex = viewedStageIndex();
+      var taskIndex = viewedTaskIndex();
+      var task = viewedTask();
+      var hints = Array.isArray(task.hints) ? task.hints : Array.isArray(task.hint) ? task.hint : [task.hint];
+      var key = ui.mode + "|" + stageIndex + "|" + task.id;
+      var index = ui.hintIndex[key] || 0;
+      if (ui.mode === "train") {
+        state.stages[stageIndex].answers[task.id].hintUsed = true;
+        saveState();
+      }
+      ui.hintIndex[key] = (index + 1) % hints.length;
+      feedback("hint", "线索 " + (index + 1) + "/" + hints.length, hints[index]);
+      setPetLine("线索已经打开。把它和题面证据连起来，不要只猜答案。", "curious");
+    }
+    function startPractice() {
+      var stageIndex = state.currentStage;
+      var wrongIds = state.stages[stageIndex].wrongIds;
+      if (!state.identityLocked || !stageFormalDone(stageIndex) || stageIndex !== firstUnmasteredStage()) {
+        toast("请先完成本关五份正式工单，再开始错题重练。");
+        return;
+      }
+      if (!wrongIds.length) {
+        toast("本关目前没有待练错题。");
+        return;
+      }
+      ui.mode = "practice";
+      ui.practiceStage = stageIndex;
+      ui.practiceQueue = wrongIds.slice();
+      ui.practiceIndex = 0;
+      ui.practiceWorks = {};
+      ui.practiceDone = {};
+      ui.petLine = "";
+      render();
+      byId("taskPanel").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    function nextTask() {
+      var stageIndex = viewedStageIndex();
+      var taskIndex = viewedTaskIndex();
+      if (ui.mode === "practice") {
+        var currentId = ui.practiceQueue[ui.practiceIndex];
+        if (!ui.practiceDone[currentId]) return;
+        if (ui.practiceIndex < ui.practiceQueue.length - 1) {
+          ui.practiceIndex += 1;
+          ui.petLine = "";
+          render();
+        } else {
+          state.currentStage = stageIndex;
+          ui.mode = stageIsMastered(stageIndex) ? (allMastered() ? "final" : "stageSummary") : "train";
+          ui.petLine = "";
+          saveState();
+          render();
+          toast(stageIsMastered(stageIndex) ? "错题再练完成 · 本关真正通关" : "错题再练结束 · 返回正式进度");
+        }
+        return;
+      }
+      if (ui.mode === "review") {
+        if (taskIndex < STAGES[stageIndex].tasks.length - 1) {
+          state.stages[stageIndex].currentTask = taskIndex + 1;
+          render();
+        } else {
+          ui.mode = stageIsMastered(stageIndex) ? (allMastered() && stageIndex === STAGES.length - 1 ? "final" : "stageSummary") : "train";
+          render();
+        }
+        return;
+      }
+      if (ui.mode !== "train") return;
+      var task = STAGES[stageIndex].tasks[taskIndex];
+      if (!state.stages[stageIndex].answers[task.id].done) return;
+      if (taskIndex < STAGES[stageIndex].tasks.length - 1) {
+        state.stages[stageIndex].currentTask = taskIndex + 1;
+        ui.petLine = "";
+        saveState();
+        render();
+        byId("taskPanel").scrollIntoView({ block: "start", behavior: "smooth" });
+      } else if (stageIsMastered(stageIndex)) {
+        ui.mode = allMastered() ? "final" : "stageSummary";
+        render();
+      } else startPractice();
+    }
+    function returnToStageSummary() {
+      var stageIndex = viewedStageIndex();
+      if (!stageIsMastered(stageIndex)) return;
+      state.currentStage = stageIndex;
+      ui.mode = allMastered() && stageIndex === STAGES.length - 1 ? "final" : "stageSummary";
+      render();
+    }
+
+    function lockIdentity(event) {
+      event.preventDefault();
+      if (state.identityLocked) return;
+      byId("gateError").hidden = true;
+      var className = byId("classInput").value.trim();
+      var name = byId("nameInput").value.trim();
+      var studentId = byId("studentIdInput").value;
+      function showError(message) {
+        byId("gateError").textContent = message;
+        byId("gateError").hidden = false;
+      }
+      if (!className || className.length > 30 || !name || name.length > 20) {
+        showError("请填写有效的班级与姓名。");
+        return;
+      }
+      if (!new RegExp("^[0-9]{" + STUDENT_ID_DIGITS + "}$").test(studentId)) {
+        showError("请把 10 位学号写完整：只能输入阿拉伯数字 0—9。");
+        return;
+      }
+      if (!byId("confirmIdentity").checked) {
+        showError("请先核对身份并勾选确认。");
+        return;
+      }
+      state = freshState();
+      var when = new Date();
+      state.identityLocked = true;
+      state.identity = { className: className, name: name, studentId: studentId };
+      state.sessionId = "ALC4G-" + compactStamp(when) + "-" + studentId.slice(-4);
+      state.startedAt = when.toISOString();
+      state.startedDisplay = localDisplay(when);
+      state.timezoneOffset = when.getTimezoneOffset();
+      state.currentStage = 0;
+      ui.mode = "train";
+      ui.petLine = "身份已锁定。第一关先用“羟基优先、位次最小”建立命名证据链。";
+      startActiveSegment();
+      saveState();
+      render();
+      playNotes("ok");
+    }
+    function updateIdPreview() {
+      var value = byId("studentIdInput").value;
+      byId("idPreview").textContent = /^[0-9]{10}$/.test(value) ? "学号已完整；点击开始时生成并锁定训练编号。" : "请把 10 位学号写完整（仅阿拉伯数字 0—9）。";
+    }
+    function continueProgress() {
+      var progress = firstUnmasteredStage();
+      if (progress >= STAGES.length) {
+        ui.mode = "final";
+        render();
+        return;
+      }
+      state.currentStage = progress;
+      state.stages[progress].currentTask = Math.min(state.stages[progress].currentTask, firstIncompleteTask(progress));
+      ui.mode = "train";
+      ui.petLine = "";
+      saveState();
+      render();
+      byId("taskPanel").scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+
+    function bind() {
+      byId("identityForm").addEventListener("submit", lockIdentity);
+      byId("workspace").addEventListener("click", clearIssueUnderEvent);
+      byId("workspace").addEventListener("input", clearIssueUnderEvent);
+      byId("workspace").addEventListener("change", clearIssueUnderEvent);
+      byId("studentIdInput").addEventListener("input", updateIdPreview);
+      byId("submitButton").addEventListener("click", submitCurrent);
+      byId("hintButton").addEventListener("click", showHint);
+      byId("nextButton").addEventListener("click", nextTask);
+      byId("backSummaryButton").addEventListener("click", returnToStageSummary);
+      byId("practiceButton").addEventListener("click", startPractice);
+      byId("practiceQuickButton").addEventListener("click", startPractice);
+      byId("soundButton").addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderHeader();
+        if (state.soundEnabled) playNotes("ok");
+        toast("语音与音效已" + (state.soundEnabled ? "开启" : "关闭") + "。");
+      });
+      byId("petPat").addEventListener("click", function () {
+        setPetLine("谢谢你！我会陪你把每一条证据都查清楚。", "happy");
+        jumpPet();
+        playNotes("ok");
+      });
+      byId("reviewStageButton").addEventListener("click", function () {
+        state.stages[state.currentStage].currentTask = 0;
+        ui.mode = "review";
+        ui.petLine = "";
+        saveState();
+        render();
+      });
+      byId("continueStageButton").addEventListener("click", continueProgress);
+      byId("reviewAllButton").addEventListener("click", function () {
+        state.currentStage = 0;
+        state.stages[0].currentTask = 0;
+        ui.mode = "review";
+        ui.petLine = "";
+        saveState();
+        render();
+      });
+      byId("openReportButton").addEventListener("click", function () {
+        if (!allMastered()) return;
+        ui.mode = "report";
+        render();
+        byId("report").scrollIntoView({ block: "start", behavior: "smooth" });
+      });
+      byId("reportBackButton").addEventListener("click", function () {
+        ui.mode = "final";
+        render();
+      });
+      byId("printButton").addEventListener("click", function () { if (ui.mode === "report" && allMastered() && state.endedAt) window.print(); });
+      byId("reloadLatest").addEventListener("click", function () { window.location.reload(); });
+      window.addEventListener("storage", function (event) {
+        if (event.key !== STORAGE_KEY || !state.identityLocked || event.newValue === lastPersistedText || ui.conflict) return;
+        endActiveSegment(!document.hidden);
+        ui.conflict = true;
+        byId("conflictBanner").hidden = false;
+        var controls = byId("game").querySelectorAll("button,input,select");
+        for (var i = 0; i < controls.length; i += 1) controls[i].disabled = true;
+        byId("reloadLatest").focus();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          endActiveSegment(true);
+          persistRaw();
+        } else {
+          startActiveSegment();
+          persistRaw();
+        }
+      });
+      window.addEventListener("pagehide", function () {
+        if (document.hidden) endActiveSegment(false);
+        else endActiveSegment(true);
+        hideScoreCelebration();
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (error) { /* ignore */ }
+        }
+        persistRaw();
+      });
+      setInterval(function () {
+        if (state.identityLocked && !allMastered()) {
+          saveState();
+          renderHeader();
+        }
+      }, CHECKPOINT_MS);
+      setInterval(function () {
+        if (state.identityLocked && !document.hidden) byId("timeTop").textContent = formatDuration(visibleElapsed());
+      }, 1000);
+    }
+
+    function boot() {
+      bind();
+      updateIdPreview();
+      if (state.identityLocked) {
+        if (allMastered()) ui.mode = "final";
+        else if (stageIsMastered(state.currentStage)) ui.mode = "stageSummary";
+        else ui.mode = "train";
+        startActiveSegment();
+      }
+      render();
+    }
+
+    boot();
+  }());
+  </script>
+</body>
+</html>
